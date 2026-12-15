@@ -330,7 +330,6 @@ for(const cx of [-310,310])for(let ix=-6;ix<=6;ix+=3)for(let iz=-6;iz<=6;iz+=3){
 const homes=[];
 function buildHome(name,x,z,wallColor,interiorX){
  if(!roadClear(x,z,9.5,8.5))return;
- if(obstacles.some(o=>Math.abs(o.x-x)<o.rx+11&&Math.abs(o.z-z)<o.rz+10))return;
  const group=new THREE.Group(),wall=mat(wallColor),roofMat=mat(0x4a4240),windowMat=new THREE.MeshPhysicalMaterial({color:0x83c9e8,roughness:.18,metalness:.12}),doorMat=mat(0x5b3928);
  const shell=new THREE.Mesh(new THREE.BoxGeometry(18,9,16),wall);shell.position.y=4.5;group.add(shell);
  const roof=new THREE.Mesh(new THREE.ConeGeometry(13,4,4),roofMat);roof.position.y=11;roof.rotation.y=Math.PI/4;group.add(roof);
@@ -349,12 +348,12 @@ function buildHome(name,x,z,wallColor,interiorX){
  room.position.set(interiorX,0,0);room.visible=false;scene.add(room);
  homes.push({name,x,z,interiorX,room,spawn:new THREE.Vector3(interiorX,0,0)});
 }
-buildHome('Дом Мии',350,120,0xd8a8b8,1200);
-buildHome('Дом Джея',410,120,0xb6c4ce,1240);
+buildHome('Дом Мии',338,120,0xd8a8b8,1200);
+buildHome('Дом Джея',394,120,0xb6c4ce,1240);
 // Жилые кварталы: отдельные дома размещаются в свободных участках между дорогами.
 const homePalette=[0xd8a8b8,0xb6c4ce,0xe2c69a,0xc3d6b8,0xd6c4e3,0xe0b7a5];
 let homeNumber=3;
-for(const x of [-282,-170,-58,54,166,278,390]){
+for(const x of [-282,-170,-58,54,166,390]){
  for(const z of [-252,-140,-28,84,196,308]){
   buildHome('Дом '+homeNumber,x,z,homePalette[(homeNumber-3)%homePalette.length],1300+homeNumber*20);
   homeNumber++;
