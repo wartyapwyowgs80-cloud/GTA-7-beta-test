@@ -360,14 +360,19 @@ trafficCars.forEach(t=>{
  let nearCross=false;
  if(t.axis==='x'){const ix=t.home+Math.round((t.g.position.x-t.home)/56)*56;nearCross=Math.abs(t.g.position.x-ix)<10;}
  else{const iz=Math.round(t.g.position.z/56)*56;nearCross=Math.abs(t.g.position.z-iz)<10;}
- t.speed=nearCross&&!allowed?0:t.baseSpeed;
+ // Проверяем только машины в той же полосе: очередь останавливается без тяжёлого полного перебора столкновений.
+ let gap=Infinity;
+ for(const other of trafficCars){
+  if(other===t||other.axis!==t.axis||Math.abs(other.lane-t.lane)>1)continue;
+  const delta=t.axis==='x'?(other.g.position.x-t.g.position.x)*t.dir:(other.g.position.z-t.g.position.z)*t.dir;
+  if(delta>0&&delta<gap)gap=delta;
+ }
+ const signalStop=nearCross&&!allowed;
+ t.speed=signalStop?0:gap<5.2?0:Math.min(t.baseSpeed,(gap-4.2)*.22);
+ if(gap<5.2)t.g.userData.crashed=true;
  const next=t.g.position.clone();
  if(t.axis==='x')next.x+=t.speed*t.dir;else next.z+=t.speed*t.dir;
- // Реальные столкновения NPC: остановившаяся машина не исчезает, следующая в неё врезается.
- let blocked=false;
- for(const other of trafficCars){if(other===t)continue;if(Math.hypot(next.x-other.g.position.x,next.z-other.g.position.z)<4.4){blocked=true;other.speed=0;other.g.userData.crashed=true;}}
- if(blocked){t.g.userData.crashed=true;t.speed=0;}
- else if(t.axis==='x'){t.g.position.x=next.x;t.g.position.z=t.lane;if(t.g.position.x>t.home+250)t.g.position.x=t.home-250;}
+ if(t.axis==='x'){t.g.position.x=next.x;t.g.position.z=t.lane;if(t.g.position.x>t.home+250)t.g.position.x=t.home-250;}
  else{t.g.position.z=next.z;t.g.position.x=t.lane;if(t.g.position.z>500)t.g.position.z=-500;}
 });
 const exitButton=document.getElementById('exit');if(mode==='car'){exitButton.style.display='block';exitButton.textContent='🚶 Выйти из авто';}else if(mode==='walk'&&!entering){const nearPlayerCar=person.position.distanceTo(car.position)<=10;exitButton.style.display=nearPlayerCar?'block':'none';exitButton.textContent='🚗 Сесть в авто';}else{exitButton.style.display='none';}const nearHome=mode==='walk'&&!activeHome?homes.find(h=>Math.hypot(person.position.x-h.x,person.position.z-(h.z+10))<15):null;if(nearHome){homeBtn.style.display='block';homeBtn.textContent='🏠 Войти: '+nearHome.name;}else if(!activeHome){homeBtn.style.display='none';}const target=new THREE.Vector3(obj.position.x,mode==='fly'?flightHeight+1.3:mode==='car'?1.5:1.3,obj.position.z);const behind=new THREE.Vector3(obj.position.x-Math.sin(obj.rotation.y)*10,mode==='fly'?flightHeight+7:mode==='car'?7:5,obj.position.z-Math.cos(obj.rotation.y)*10);camera.position.lerp(behind,.12);camera.lookAt(target);renderer.render(scene,camera);if(frameCount%6===0)drawMap();const crash=document.getElementById('crash');crash.style.display=performance.now()<crashUntil?'flex':'none';document.getElementById('speed').textContent=mode==='car'?Math.round(Math.abs(speed)*300)+' км/ч':mode==='fly'?'Высота '+Math.round(flightHeight)+' м':'Пешком';document.getElementById('area').textContent=obj.position.x>300&&obj.position.z< -220?'Аэропорт ✈️':obj.position.x< -420?'Порт и пляж ⚓':obj.position.z>300?'Холмы и виллы 🌴':Math.abs(obj.position.x)<190&&Math.abs(obj.position.z)<130?'Деловой центр 🏙️':obj.position.x>210&&obj.position.z>210?'Стадион 🏟️':'Coast Santos 🌆'}
