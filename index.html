@@ -16,7 +16,7 @@ function cube(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d)
 cube(0,-1,0,1500,.35,1500,sea);
 function island(cx){
  const make=(rx,rz,y,m)=>{const s=new THREE.Shape();s.moveTo(-rx*.72,-rz);s.bezierCurveTo(-rx*1.05,-rz*.82,-rx,-rz*.25,-rx*.92,rz*.35);s.bezierCurveTo(-rx*.82,rz*.95,-rx*.2,rz*1.03,rx*.45,rz*.94);s.bezierCurveTo(rx*1.05,rz*.8,rx*1.02,rz*.12,rx*.9,-rz*.48);s.bezierCurveTo(rx*.72,-rz*1.02,-rx*.15,-rz*1.08,-rx*.72,-rz);const g=new THREE.ShapeGeometry(s,28);const mesh=new THREE.Mesh(g,m);mesh.rotation.x=-Math.PI/2;mesh.position.set(cx,y,0);mesh.receiveShadow=true;scene.add(mesh);};
- make(278,570,-.34,sand);make(260,552,-.22,grass);
+ make(535,690,-.34,sand);make(515,672,-.22,grass);
 }
 island(-310);island(310);
 
