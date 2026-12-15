@@ -129,6 +129,27 @@ function enterHome(h){activeHome=h;homeReturn=(mode==='car'?car:person).position
 function leaveHome(){if(!activeHome)return;activeHome.room.visible=false;person.position.copy(homeReturn||new THREE.Vector3(activeHome.x,0,activeHome.z+12));person.visible=true;activeHome=null;homeBtn.style.display='none';homeBtn.textContent='🏠 Войти домой';document.getElementById('mode').textContent='🚶 Пешком';}
 homeBtn.onclick=()=>{if(activeHome)leaveHome();else{const h=homes.find(q=>Math.hypot(person.position.x-q.x,person.position.z-(q.z+10))<15);if(h)enterHome(h);}};
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'){if(activeHome)leaveHome();else{const h=homes.find(q=>Math.hypot(person.position.x-q.x,person.position.z-(q.z+10))<15);if(h)enterHome(h);}}});
+
+// Видимый трафик в центральном районе — машины появляются рядом со стартом.
+for(let i=0;i<6;i++){
+ const z=i%2===0?-1.9:1.9, x=-165+i*66;
+ trafficCars.push({g:makeTrafficCar([0xd84b3e,0xe3bd36,0x378bc0,0xe4e4e4,0x3c985f,0x8c65ad][i],x,z,Math.PI/2),axis:'x',lane:z,speed:.28+(i%3)*.07,offset:i*30});
+}
+for(let i=0;i<4;i++){
+ const x=i%2===0?-1.9:1.9,z=-155+i*95;
+ trafficCars.push({g:makeTrafficCar([0x347fb4,0xd4d4d4,0xb94a42,0x439c6a][i],x,z,0),axis:'z',lane:x,speed:.25+(i%2)*.08,offset:i*40});
+}
+// Крупные читаемые дорожные указатели рядом с центральными перекрёстками.
+function visibleSign(x,z,textLabel){
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,3.8,8),lampMat);post.position.set(x,1.9,z);scene.add(post);
+ const board=new THREE.Mesh(new THREE.BoxGeometry(4.8,1.25,.22),mat(0x17633f));board.position.set(x,3.25,z);scene.add(board);
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#17633f';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#ffffff';ctx.lineWidth=7;ctx.strokeRect(5,5,502,118);
+ ctx.fillStyle='white';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(textLabel,256,66);
+ const tex=new THREE.CanvasTexture(canvas);const face=new THREE.Mesh(new THREE.PlaneGeometry(4.65,1.12),new THREE.MeshBasicMaterial({map:tex}));face.position.set(x,3.25,z+.13);scene.add(face);
+}
+visibleSign(8,9,'ЦЕНТР');visibleSign(-8,-9,'ПЛЯЖ');
+
 // Более выразительные силуэты: волосы, обувь, одежда и детали лица у прохожих и героев.
 pedestrians.forEach((p,i)=>{const hair=new THREE.Mesh(new THREE.SphereGeometry(.225,10,8),mat([0x33251f,0x6b452d,0x1d1b1b,0x9a7748][i%4]));hair.position.set(0,1.91,-.015);p.g.add(hair);for(const side of [-1,1]){const shoe=new THREE.Mesh(new THREE.BoxGeometry(.28,.16,.4),mat(0x242326));shoe.position.set(side*.17,.08,.08);p.g.add(shoe);}});
 const heroHair=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8),mat(0x30231d));heroHair.position.set(0,2.04,-.04);person.add(heroHair);
