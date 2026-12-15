@@ -117,35 +117,53 @@ const fullMap=document.createElement('div');fullMap.id='fullMapView';fullMap.sty
 fullMap.innerHTML='<div style="height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:800"><span>🗺️ COAST SANTOS · КАРТА 5</span><button id="mapClose" style="border:0;border-radius:10px;padding:9px 13px;background:#d18b32;font-weight:800">✕ Закрыть</button></div><div id="mapFrame" style="position:relative;display:block;width:100%;height:auto;aspect-ratio:16 / 9;max-height:none;max-width:1100px;box-sizing:border-box;margin:8px auto 0;overflow:hidden;border:2px solid #ffffff88;border-radius:14px;background:#78a96b"><canvas id="bigMap" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div><div id="mapInfo" style="text-align:center;padding:10px;font-size:13px">Двигай карту пальцем · меняй масштаб · нажимай на районы</div>';
 document.body.appendChild(fullMap);
 const bigMap=document.getElementById('bigMap'),bm=bigMap.getContext('2d'),mapFrame=document.getElementById('mapFrame');let bmZoom=1,bmX=0,bmY=0,bmDrag=null,lastTouchDist=0;
-const mapDistricts=[{x:0,z:0,n:'Деловой центр 🏙️'},{x:330,z:-350,n:'Аэропорт ✈️'},{x:-340,z:-145,n:'Морской порт ⚓'},{x:-350,z:95,n:'Пляж и набережная 🏖️'},{x:-80,z:420,n:'Жилые районы 🏘️'},{x:255,z:300,n:'Стадион 🏟️'}];
+const mapDistricts=[{x:-310,z:-180,n:'Западный остров · город'},{x:310,z:-180,n:'Восточный остров · город'},{x:0,z:0,n:'Центральный мост'},{x:-310,z:390,n:'Южный район'},{x:310,z:390,n:'Восточный район'},{x:310,z:-390,n:'Северный район'}];
 function drawBigMap(){
  const w=mapFrame.clientWidth,h=mapFrame.clientHeight,d=Math.min(devicePixelRatio||1,2);
  bigMap.width=w*d;bigMap.height=h*d;bm.setTransform(d,0,0,d,0,0);
- bm.fillStyle='#267fa2';bm.fillRect(0,0,w,h);
- const s=Math.min(w/1120,h/1320)*bmZoom*0.88,cx=w/2+bmX,cy=h/2+bmY,X=x=>cx+x*s,Y=z=>cy+z*s;
+ bm.fillStyle='#258bb0';bm.fillRect(0,0,w,h);
+ const s=Math.min(w/1500,h/1380)*bmZoom*0.94,cx=w/2+bmX,cy=h/2+bmY,X=x=>cx+x*s,Y=z=>cy+z*s;
  bm.save();bm.beginPath();bm.rect(0,0,w,h);bm.clip();bm.translate(cx,cy);bm.scale(s,s);
- const land=()=>{bm.beginPath();bm.moveTo(-145,-635);bm.bezierCurveTo(-15,-655,150,-610,250,-535);bm.bezierCurveTo(355,-465,430,-365,405,-250);bm.bezierCurveTo(485,-135,460,-30,410,70);bm.bezierCurveTo(455,180,390,300,285,385);bm.bezierCurveTo(200,510,55,615,-95,625);bm.bezierCurveTo(-235,635,-365,525,-405,405);bm.bezierCurveTo(-470,285,-440,155,-410,55);bm.bezierCurveTo(-465,-75,-430,-220,-365,-335);bm.bezierCurveTo(-315,-475,-235,-590,-145,-635);bm.closePath();};
- land();bm.fillStyle='#c9c3a5';bm.fill();bm.lineWidth=34;bm.strokeStyle='#e3d2a5';bm.stroke();bm.save();bm.clip();
- bm.fillStyle='#7fa06d';bm.beginPath();bm.ellipse(-275,205,95,145,-.3,0,Math.PI*2);bm.fill();bm.fillStyle='#76996b';bm.beginPath();bm.ellipse(300,-420,70,95,.5,0,Math.PI*2);bm.fill();
- bm.beginPath();bm.moveTo(-35,-660);bm.bezierCurveTo(-110,-485,95,-370,45,-205);bm.bezierCurveTo(15,-80,-145,30,-92,180);bm.bezierCurveTo(-45,330,-10,475,55,665);bm.lineWidth=126;bm.strokeStyle='#267fa2';bm.stroke();
- bm.beginPath();bm.moveTo(45,-205);bm.bezierCurveTo(160,-160,225,-105,420,-85);bm.lineWidth=72;bm.strokeStyle='#267fa2';bm.stroke();
- function road(p,width=12){bm.beginPath();bm.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)bm.lineTo(p[i][0],p[i][1]);bm.lineCap='round';bm.lineJoin='round';bm.strokeStyle='#51595a';bm.lineWidth=width+6;bm.stroke();bm.strokeStyle='#d8d0b9';bm.lineWidth=width;bm.stroke();}
- function curve(p,width=17){bm.beginPath();bm.moveTo(p[0][0],p[0][1]);bm.bezierCurveTo(...p[1],...p[2],...p[3]);bm.lineCap='round';bm.strokeStyle='#485254';bm.lineWidth=width+7;bm.stroke();bm.strokeStyle='#d5cbb0';bm.lineWidth=width;bm.stroke();}
- // Downtown blocks
- for(let r=0;r<8;r++)for(let c=0;c<8;c++){let x=-185+c*43+(r%2)*7,z=-205+r*43;if(Math.abs(x+z*.18)>205)continue;bm.fillStyle=['#a6aaa2','#b9b3a1','#929f9e','#c5b99e'][(r*3+c*5)%4];bm.fillRect(x,z,34,32);bm.fillStyle='#697b7d';bm.fillRect(x+5,z+6,24,3);bm.fillStyle='#e4dcc7';bm.fillRect(x+5,z+13,5,5);bm.fillRect(x+15,z+13,5,5);bm.fillRect(x+25,z+13,4,5);}
- // Residential streets and avenues
- for(let k=0;k<8;k++){let x=-340+k*88;road([[x,-520],[x+24,-390],[x-8,-270],[x+17,-150],[x-12,-25],[x+18,100],[x+4,245],[x+26,390],[x+8,520]],7);}
- for(let k=0;k<13;k++){let z=-475+k*78;road([[-390,z+22],[-260,z-10],[-120,z+15],[20,z-8],[170,z+12],[365,z-18]],7);}
- curve([[-380,-335],[-265,-250],[-80,-235],[300,-370]],22);curve([[-365,350],[-245,210],[35,185],[350,365]],20);curve([[-390,-20],[-230,30],[120,5],[395,55]],17);curve([[-285,520],[-160,360],[-120,120],[-180,-310]],16);curve([[330,480],[235,300],[205,100],[330,-240]],16);
- // Four bridges across the river
- for(const z of [-365,-125,145,390]){bm.fillStyle='#4e585a';bm.fillRect(-120,z-20,250,40);bm.fillStyle='#d8cfb6';bm.fillRect(-120,z-12,250,24);bm.strokeStyle='#f8e9c9';bm.lineWidth=2;for(let x=-100;x<125;x+=25){bm.beginPath();bm.moveTo(x,z-9);bm.lineTo(x,z+9);bm.stroke();}}
- // Parkland, docks and sports grounds
- bm.fillStyle='#65915d';bm.beginPath();bm.ellipse(-285,205,75,125,-.35,0,Math.PI*2);bm.fill();for(let i=0;i<18;i++){let x=-325+(i*37%85),z=110+(i*53%190);bm.fillStyle='#3f7548';bm.beginPath();bm.arc(x,z,7,0,Math.PI*2);bm.fill();}
- bm.fillStyle='#b8ad91';bm.fillRect(-390,-100,85,110);for(let i=0;i<5;i++){bm.fillStyle=['#b34f3e','#3d7190','#c89a42'][i%3];bm.fillRect(-380+i*16,-86,13,22);}
- bm.fillStyle='#c1c5b4';bm.beginPath();bm.ellipse(275,330,64,48,0,0,Math.PI*2);bm.fill();bm.fillStyle='#498d52';bm.beginPath();bm.ellipse(275,330,47,33,0,0,Math.PI*2);bm.fill();
- bm.restore();bm.restore();
- mapDistricts.forEach(p=>{const x=X(p.x),y=Y(p.z);bm.beginPath();bm.fillStyle='#fff';bm.strokeStyle='#253b36';bm.lineWidth=2;bm.arc(x,y,7,0,Math.PI*2);bm.fill();bm.stroke();bm.font='bold 12px system-ui';bm.textAlign='center';bm.lineWidth=3;bm.strokeStyle='#f1ead4';bm.strokeText(p.n,x,y-13);bm.fillStyle='#172e2a';bm.fillText(p.n,x,y-13);});
- const obj=mode==='car'?car:person;bm.beginPath();bm.fillStyle='#ff3030';bm.strokeStyle='white';bm.lineWidth=2;bm.arc(X(obj.position.x),Y(obj.position.z),7,0,Math.PI*2);bm.fill();bm.stroke();
+ // Два острова повторяют реальные ShapeGeometry из игрового мира.
+ function island(cx0){
+  bm.beginPath();bm.moveTo(cx0-535*.72,-690);
+  bm.bezierCurveTo(cx0-535*1.05,-690*.82,cx0-535,-690*.25,cx0-535*.92,690*.35);
+  bm.bezierCurveTo(cx0-535*.82,690*.95,cx0-535*.2,690*1.03,cx0+535*.45,690*.94);
+  bm.bezierCurveTo(cx0+535*1.05,690*.8,cx0+535*1.02,690*.12,cx0+535*.9,-690*.48);
+  bm.bezierCurveTo(cx0+535*.72,-690*1.02,cx0-535*.15,-690*1.08,cx0-535*.72,-690);
+  bm.closePath();bm.fillStyle='#70a85e';bm.fill();bm.lineWidth=7;bm.strokeStyle='#e6d09b';bm.stroke();
+ }
+ island(-310);island(310);
+ // Уличная сетка: те же координаты, интервалы и ширина, что и в 3D-сцене.
+ function road(x1,z1,x2,z2,width){
+  bm.beginPath();bm.moveTo(x1,z1);bm.lineTo(x2,z2);bm.lineCap='butt';
+  bm.strokeStyle='#b7b5a8';bm.lineWidth=width+5;bm.stroke();
+  bm.strokeStyle='#343a40';bm.lineWidth=width;bm.stroke();
+ }
+ for(let n=-8;n<=8;n++){
+  const p=n*56,avenue=n%3===0,rw=avenue?12:7.5;
+  for(const islandX of [-310,310]){
+   road(islandX+p,-540,islandX+p,540,rw);
+   road(islandX-250,p,islandX+250,p,rw);
+   bm.beginPath();bm.setLineDash(avenue?[0]:[5,7]);bm.strokeStyle='#e6d28a';bm.lineWidth=.9;
+   bm.moveTo(islandX+p,-520);bm.lineTo(islandX+p,520);bm.stroke();
+   bm.moveTo(islandX-250,p);bm.lineTo(islandX+250,p);bm.stroke();bm.setLineDash([]);
+  }
+ }
+ // Центральный мост через пролив — как в самой игре.
+ bm.fillStyle='#68777b';bm.fillRect(-62,-10,124,20);
+ bm.fillStyle='#343a40';bm.fillRect(-62,-8.5,124,17);
+ bm.strokeStyle='#e6d28a';bm.lineWidth=1.2;bm.beginPath();bm.moveTo(-56,0);bm.lineTo(56,0);bm.stroke();
+ // Прибрежная извилистая дорога из реальной сцены.
+ const coast=[[-500,-320],[-390,-285],[-280,-205],[-170,-155],[-40,-145],[95,-175],[220,-245],[360,-330],[500,-370]];
+ bm.beginPath();bm.moveTo(coast[0][0],coast[0][1]);for(let i=1;i<coast.length;i++)bm.lineTo(coast[i][0],coast[i][1]);
+ bm.lineCap='round';bm.lineJoin='round';bm.strokeStyle='#b7b5a8';bm.lineWidth=18;bm.stroke();bm.strokeStyle='#343a40';bm.lineWidth=12;bm.stroke();
+ // Застройка-магазины в местах, где они реально размещены.
+ const buildings=[...Array.from({length:10},(_,i)=>[(i%5-2)*56+14,(Math.floor(i/5)-.5)*105-10,18,15]),[-210,42,16,14],[-154,155,18,14],[-42,-210,18,14],[98,-210,18,14],[210,-98,18,14],[266,42,18,16],[ -266,-98,18,14],[42,266,16,14],[-98,266,18,14],[322,210,18,14],[-322,210,18,14],[210,322,20,16]];
+ for(const [x,z,bw,bh] of buildings){bm.fillStyle='#b6a47e';bm.fillRect(x-bw/2,z-bh/2,bw,bh);bm.strokeStyle='#5e6a66';bm.lineWidth=2;bm.strokeRect(x-bw/2,z-bh/2,bw,bh);}
+ bm.restore();
+ mapDistricts.forEach(p=>{const x=X(p.x),y=Y(p.z);bm.beginPath();bm.fillStyle='#fff';bm.strokeStyle='#253b36';bm.lineWidth=2;bm.arc(x,y,6,0,Math.PI*2);bm.fill();bm.stroke();bm.font='bold 11px system-ui';bm.textAlign='center';bm.lineWidth=3;bm.strokeStyle='#f1ead4';bm.strokeText(p.n,x,y-11);bm.fillStyle='#172e2a';bm.fillText(p.n,x,y-11);});
+ const obj=mode==='car'?car:person;bm.beginPath();bm.fillStyle='#ff3030';bm.strokeStyle='white';bm.lineWidth=2;bm.arc(X(obj.position.x),Y(obj.position.z),6,0,Math.PI*2);bm.fill();bm.stroke();
 }
 function openBigMap(){fullMap.style.display='block';bmZoom=1;bmX=0;bmY=0;drawBigMap();}
 document.getElementById('map').style.cursor='pointer';document.getElementById('map').addEventListener('click',openBigMap);document.getElementById('mapClose').onclick=()=>fullMap.style.display='none';
