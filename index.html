@@ -1,24 +1,80 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Coast City</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Coast City</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101820;color:white;font:16px system-ui;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}#hud{position:fixed;top:12px;left:12px;background:#07131dcc;padding:9px 13px;border-radius:12px;font-weight:700;pointer-events:none}#pad{position:fixed;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}.group{display:flex;gap:12px}.ctrl{pointer-events:auto;border:1px solid #ffffff66;background:#142b3dcc;color:white;border-radius:18px;width:68px;height:68px;font-size:25px;touch-action:none}.ctrl:active{background:#e0a52b}#hint{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;color:#d9e3e8;pointer-events:none}
-</style><canvas id="g"></canvas><div id="hud">COAST CITY · свободная поездка</div><div id="pad"><div class="group"><button class="ctrl" data-k="left">◀</button><button class="ctrl" data-k="right">▶</button></div><div class="group"><button class="ctrl" data-k="back">▼</button><button class="ctrl" data-k="go">▲</button></div></div><div id="hint">Поворот ◀ ▶ · Газ ▲ · Тормоз / назад ▼</div>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#fff;font:14px system-ui;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+#hud{position:fixed;top:10px;left:10px;background:#07131de8;padding:9px 12px;border:1px solid #ffffff30;border-radius:12px;line-height:1.45;pointer-events:none}
+#map{position:fixed;right:10px;top:10px;width:132px;height:132px;border:2px solid #ffffffbb;border-radius:12px;background:#07131ddd}
+#pad{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}.group{display:flex;gap:10px}.ctrl{pointer-events:auto;border:1px solid #ffffff77;background:#142b3de8;color:white;border-radius:18px;width:66px;height:66px;font-size:25px;touch-action:none}.ctrl:active{background:#e0a52b}
+#hint{position:fixed;bottom:5px;left:0;right:0;text-align:center;font-size:10px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+#place{position:fixed;top:155px;right:10px;background:#07131ddd;padding:6px 9px;border-radius:8px;font-size:11px;max-width:145px;text-align:right}
+</style></head><body>
+<canvas id="g"></canvas><div id="hud"><b>🌴 COAST CITY</b><br><span id="district">Центр города</span><br><span id="speed">Скорость: 0 км/ч</span><br>🚗 Свободная поездка</div><canvas id="map" width="264" height="264"></canvas><div id="place">Исследуй город!</div>
+<div id="pad"><div class="group"><button class="ctrl" data-k="left">◀</button><button class="ctrl" data-k="right">▶</button></div><div class="group"><button class="ctrl" data-k="back">▼</button><button class="ctrl" data-k="go">▲</button></div></div><div id="hint">Поворот ◀ ▶ · Газ ▲ · Тормоз / назад ▼ · На компьютере: WASD или стрелки</div>
 <script>
-const c=document.getElementById('g'),x=c.getContext('2d');let W,H,dpr,px=0,pz=0,a=0,v=0,keys={};function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}onresize=resize;resize();
-document.querySelectorAll('.ctrl').forEach(b=>{let k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();keys[k]=1};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});onkeydown=e=>keys[e.key==='ArrowUp'||e.key==='w'?'go':e.key==='ArrowDown'||e.key==='s'?'back':e.key==='ArrowLeft'||e.key==='a'?'left':e.key==='ArrowRight'||e.key==='d'?'right':e.key]=1;onkeyup=e=>keys[e.key==='ArrowUp'||e.key==='w'?'go':e.key==='ArrowDown'||e.key==='s'?'back':e.key==='ArrowLeft'||e.key==='a'?'left':e.key==='ArrowRight'||e.key==='d'?'right':e.key]=0;
-function road(wx,wz){let gx=Math.round(wx/260),gz=Math.round(wz/260);let dx=Math.abs(wx-gx*260),dz=Math.abs(wz-gz*260);return dx<24||dz<24}
-function draw(){v+=(keys.go?.16:0)-(keys.back?.13:0);v*=.985;v=Math.max(-2.8,Math.min(5,v));a+=(keys.right?1:0)-(keys.left?1:0);if(Math.abs(v)>.08){px+=Math.sin(a)*v;pz+=Math.cos(a)*v}
-x.fillStyle='#6d9b63';x.fillRect(0,0,W,H);
-let scale=1.5,ox=W/2,oy=H/2;
-for(let ix=-5;ix<6;ix++)for(let iz=-5;iz<6;iz++){let wx=Math.floor(px/260)*260+ix*260, wz=Math.floor(pz/260)*260+iz*260;let sx=ox+(wx-px)*scale,sy=oy+(wz-pz)*scale;
-x.fillStyle='#4b4d50';x.fillRect(sx-20,sy-20,40,40);
-x.fillStyle='#d5c7a2';x.fillRect(sx-105,sy-105,210,210);
-x.fillStyle='#7eaa70';x.fillRect(sx-91,sy-91,182,182);
-if((Math.abs(ix*7+iz*3)%4)===0){x.fillStyle='#c8b18b';x.fillRect(sx-72,sy-55,58,43);x.fillRect(sx+18,sy+15,60,55)}else{x.fillStyle='#9babb0';x.fillRect(sx-65,sy-65,130,130)}
-x.fillStyle='#397a43';for(let t=0;t<3;t++){x.beginPath();x.arc(sx-45+t*40,sy+65,8,0,7);x.fill()}}
-x.fillStyle='#3d4145';x.fillRect(0,oy-36,W,72);x.fillRect(ox-36,0,72,H);
-x.strokeStyle='#e7d68c';x.setLineDash([18,16]);x.lineWidth=2;x.beginPath();x.moveTo(0,oy);x.lineTo(W,oy);x.moveTo(ox,0);x.lineTo(ox,H);x.stroke();x.setLineDash([]);
-x.fillStyle='#f0bd38';x.save();x.translate(ox,oy);x.rotate(a);x.fillRect(-13,-23,26,46);x.fillStyle='#b9e2ef';x.fillRect(-9,-14,18,12);x.fillStyle='#222';x.fillRect(-15,-16,4,10);x.fillRect(11,-16,4,10);x.fillRect(-15,8,4,10);x.fillRect(11,8,4,10);x.restore();
-x.fillStyle='white';x.font='13px system-ui';x.fillText('Скорость: '+Math.round(Math.abs(v)*24)+' км/ч',12,H-105);
-requestAnimationFrame(draw)}draw();
-</script></html>
+const canvas=document.getElementById('g'),ctx=canvas.getContext('2d'),mini=document.getElementById('map'),m=mini.getContext('2d');
+let W=0,H=0,dpr=1,car={x:0,y:0,a:0,v:0},keys={},lastPlace='';
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function setKey(k,val){keys[k]=val}
+document.querySelectorAll('.ctrl').forEach(b=>{let k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
+addEventListener('keydown',e=>{let k={ArrowUp:'go',w:'go',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k){keys[k]=true;e.preventDefault()}});addEventListener('keyup',e=>{let k={ArrowUp:'go',w:'go',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k)keys[k]=false});
+const roads=[-720,-390,-80,190,500,820],shops=[
+{x:-570,y:-560,n:'🍔 Бургерная',c:'#db7951',tag:'Еда и напитки'},
+{x:-250,y:-560,n:'🛒 Мини-маркет',c:'#4f9bce',tag:'Продукты'},
+{x:280,y:-560,n:'👕 Магазин одежды',c:'#ad72bc',tag:'Одежда'},
+{x:610,y:-560,n:'🔧 Автосервис',c:'#b18a4d',tag:'Ремонт машин'},
+{x:-570,y:-250,n:'☕ Кофейня',c:'#9b6b4c',tag:'Кофе'},
+{x:610,y:-250,n:'💊 Аптека',c:'#62a985',tag:'Аптека'},
+{x:-570,y:280,n:'🍕 Пиццерия',c:'#cf704b',tag:'Пицца'},
+{x:610,y:280,n:'⛽ Заправка',c:'#d1a342',tag:'Бензин'},
+{x:-250,y:610,n:'🎮 Игровой магазин',c:'#7768bd',tag:'Игры'},
+{x:280,y:610,n:'🏪 Супермаркет',c:'#579d78',tag:'Покупки'}
+];
+const parks=[{x:-80,y:500,w:210,h:180},{x:500,y:-80,w:190,h:190}];
+function district(x,y){if(x>650)return 'Портовый район ⚓';if(x< -650)return 'Пляжный берег 🏖️';if(y>650)return 'Старый квартал 🏘️';if(y< -650)return 'Северный район 🌴';return 'Центр города 🌆'}
+function worldToScreen(x,y){return [W/2+x-car.x,H/2+y-car.y]}
+function rectWorld(x,y,w,h,color){let [sx,sy]=worldToScreen(x,y);ctx.fillStyle=color;ctx.fillRect(sx,sy,w,h)}
+function drawWorld(){
+ctx.fillStyle='#78a96c';ctx.fillRect(0,0,W,H);
+// sea and beach on western edge
+let [seaX,seaY]=worldToScreen(-1050,-1000);ctx.fillStyle='#2989a8';ctx.fillRect(seaX,seaY,210,2100);
+ctx.fillStyle='#e5d19b';ctx.fillRect(seaX+210,seaY,75,2100);
+for(let y=-950;y<1050;y+=115){let [sx,sy]=worldToScreen(-800,y);ctx.fillStyle='#2d7545';ctx.beginPath();ctx.arc(sx,sy,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6b4a2d';ctx.fillRect(sx-3,sy+8,6,12)}
+// districts ground blocks, varied block shapes
+for(let gx=-3;gx<=3;gx++)for(let gy=-3;gy<=3;gy++){
+let bx=gx*310,by=gy*310;let [sx,sy]=worldToScreen(bx,by);
+ctx.fillStyle=((gx+gy)%3===0)?'#82ad72':'#719d65';ctx.fillRect(sx-132,sy-132,264,264);
+ctx.fillStyle='#b9b19a';ctx.fillRect(sx-116,sy-116,232,232);
+ctx.fillStyle='#6f9c68';ctx.fillRect(sx-105,sy-105,210,210);
+if((gx+gy)%3===0){ctx.fillStyle='#aab4b1';ctx.fillRect(sx-90,sy-68,72,54);ctx.fillRect(sx+18,sy+18,74,65)}
+else {ctx.fillStyle='#b6a58b';ctx.fillRect(sx-82,sy-78,65,58);ctx.fillRect(sx+18,sy-72,76,58);ctx.fillRect(sx-72,sy+22,60,67)}
+}
+// roads: main grid with different widths
+for(let n=-3;n<=3;n++){
+let pos=n*310;
+let [sx,sy]=worldToScreen(pos,0);ctx.fillStyle='#3d4245';ctx.fillRect(sx-22,0,44,H);
+let [sx2,sy2]=worldToScreen(0,pos);ctx.fillRect(0,sy2-22,W,44);
+ctx.strokeStyle='#e8d58a';ctx.lineWidth=2;ctx.setLineDash([17,15]);ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,H);ctx.moveTo(0,sy2);ctx.lineTo(W,sy2);ctx.stroke();ctx.setLineDash([]);
+}
+// wide boulevard and port roads
+let [bx,by]=worldToScreen(0,-80);ctx.fillStyle='#45494b';ctx.fillRect(0,by-34,W,68);
+ctx.fillStyle='#d9c477';ctx.fillRect(0,by-2,W,4);
+// park green and trees
+parks.forEach(p=>{let [sx,sy]=worldToScreen(p.x,p.y);ctx.fillStyle='#4c9656';ctx.fillRect(sx,sy,p.w,p.h);for(let i=0;i<9;i++){let tx=sx+18+(i%3)*65,ty=sy+20+Math.floor(i/3)*55;ctx.fillStyle='#286b3c';ctx.beginPath();ctx.arc(tx,ty,12,0,7);ctx.fill();ctx.fillStyle='#765536';ctx.fillRect(tx-2,ty+7,4,10)}});
+// shops
+shops.forEach(s=>{let [sx,sy]=worldToScreen(s.x,s.y);ctx.fillStyle='#26343b';ctx.fillRect(sx-39,sy-29,82,62);ctx.fillStyle=s.c;ctx.fillRect(sx-36,sy-26,74,53);ctx.fillStyle='#fff';ctx.fillRect(sx-23,sy-13,46,15);ctx.fillStyle='#27313a';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(s.n.split(' ').slice(1).join(' '),sx,sy+18);ctx.textAlign='left'});
+// port cranes
+let [px,py]=worldToScreen(900,-400);ctx.fillStyle='#547d89';ctx.fillRect(px-30,py-90,230,190);for(let i=0;i<3;i++){ctx.strokeStyle='#d9a64a';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(px+20+i*70,py-65);ctx.lineTo(px+20+i*70,py+55);ctx.lineTo(px+55+i*70,py+55);ctx.stroke()}
+// labels
+ctx.font='bold 14px system-ui';ctx.fillStyle='#fff';ctx.shadowColor='#263b2c';ctx.shadowBlur=4;
+[['ПЛЯЖ И МОРЕ',-940,-850],['ЦЕНТР ГОРОДА',-180,-170],['ГОРОДСКОЙ ПАРК',-65,480],['ПОРТ',900,-520],['СТАРЫЙ КВАРТАЛ',-170,900]].forEach(t=>{let [sx,sy]=worldToScreen(t[1],t[2]);ctx.fillText(t[0],sx,sy)});ctx.shadowBlur=0;
+}
+function drawCar(){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-car.a);ctx.fillStyle='#171d20';ctx.fillRect(-15,-24,30,48);ctx.fillStyle='#e9ad2e';ctx.fillRect(-12,-22,24,44);ctx.fillStyle='#a8d7e6';ctx.fillRect(-9,-14,18,12);ctx.fillStyle='#252b30';ctx.fillRect(-15,-17,4,10);ctx.fillRect(11,-17,4,10);ctx.fillRect(-15,8,4,10);ctx.fillRect(11,8,4,10);ctx.fillStyle='#fff1a7';ctx.fillRect(-9,-23,6,3);ctx.fillRect(3,-23,6,3);ctx.restore()}
+function drawMap(){m.clearRect(0,0,264,264);m.fillStyle='#76a66b';m.fillRect(0,0,264,264);m.fillStyle='#338ba5';m.fillRect(0,0,24,264);m.fillStyle='#e5d19b';m.fillRect(24,0,9,264);
+m.strokeStyle='#3d4245';m.lineWidth=8;for(let i=45;i<264;i+=42){m.beginPath();m.moveTo(i,0);m.lineTo(i,264);m.stroke();m.beginPath();m.moveTo(0,i);m.lineTo(264,i);m.stroke()}
+shops.forEach(s=>{let xx=132+(s.x-car.x)/9,yy=132+(s.y-car.y)/9;if(xx>0&&xx<264&&yy>0&&yy<264){m.fillStyle='#f6d05b';m.fillRect(xx-2,yy-2,5,5)}});
+m.fillStyle='#f34e48';m.beginPath();m.arc(132,132,6,0,7);m.fill();m.strokeStyle='white';m.lineWidth=2;m.stroke()}
+function tick(){car.v+=(keys.go?.17:0)-(keys.back?.13:0);car.v*=.985;car.v=Math.max(-3,Math.min(5.5,car.v));if(keys.left)car.a-=.045*(Math.abs(car.v)>.2?1:.5);if(keys.right)car.a+=.045*(Math.abs(car.v)>.2?1:.5);car.x+=Math.sin(car.a)*car.v;car.y-=Math.cos(car.a)*car.v;
+drawWorld();drawCar();drawMap();document.getElementById('speed').textContent='Скорость: '+Math.round(Math.abs(car.v)*22)+' км/ч';document.getElementById('district').textContent=district(car.x,car.y);
+let nearest=null,dist=1e9;shops.forEach(s=>{let d=Math.hypot(s.x-car.x,s.y-car.y);if(d<dist){dist=d;nearest=s}});let msg=dist<145?nearest.n+' · '+nearest.tag:'Исследуй город и ищи магазины!';document.getElementById('place').textContent=msg;requestAnimationFrame(tick)}
+tick();
+</script></body></html>
