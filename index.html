@@ -80,8 +80,48 @@ const names=['🍔 Бургерная','🛒 Мини-маркет','👕 Оде
 const shops=[],obstacles=[];for(let i=0;i<10;i++){const cx=i<5?-310:310;let x=cx+((i%5)-2)*56+28,z=(Math.floor(i/5)===0?-140:140);let b=cube(x,0,z,18,8,15,mat(shopColors[i]));obstacles.push({x,z,rx:10,rz:8});cube(x,8.05,z,19,.7,16,mat(0x3c4650));cube(x,3,z+7.7,7,3,.25,mat(0x9bd5e8));shops.push({x,z,name:names[i]});}const extraShops=[[-210,42,"Кофейня"],[-154,155,"Бутик"],[-42,-210,"Пиццерия"],[98,-210,"Заправка"],[210,-98,"Супермаркет"],[266,42,"Автосервис"],[-266,-98,"Игровой магазин"],[42,266,"Бургерная"],[-98,266,"Аптека"],[322,210,"Магазин"],[-322,210,"Тако-бар"],[210,322,"Торговый центр"]];extraShops.forEach(([x,z,name],i)=>{const w=15+(i%3)*3,d=13+(i%2)*3,h=7+(i%4)*2;cube(x,0,z,w,h,d,mat(shopColors[i%shopColors.length]));cube(x,h,z,w+.5,.6,d+.5,mat(0x394550));cube(x,2.7,z+d/2+.03,5,2.6,.18,mat(0x9bd5e8));obstacles.push({x,z,rx:w*.58,rz:d*.58});shops.push({x,z,name});});
 for(let x=-145;x<=145;x+=48)for(let z=-145;z<=145;z+=48){if(Math.abs(x%56)>14&&Math.abs(z%56)>12){cube(x,0,z,2,7,2,mat(0x765034));let crown=new THREE.Mesh(new THREE.ConeGeometry(5,11,8),mat(0x287345));crown.position.set(x,10,z);scene.add(crown);obstacles.push({x,z,rx:3.5,rz:3.5})}}
 // Убрана плотная группа зданий у центрального перекрёстка: она перекрывала проезд и обзор.
-// Расширенные кварталы, жилые дома и районы города
-for(let x=-480;x<=480;x+=56)for(let z=-480;z<=480;z+=56){if(Math.abs(x)<70)continue;const cx=x<0?-310:310;const bx=cx+Math.round((x-cx)/56)*56+28,bz=Math.round(z/56)*56+28;if(Math.random()<.58){let w=13+Math.random()*13,d=13+Math.random()*13,h=10+Math.random()*38;cube(bx,0,bz,w,h,d,mat([0xb9a78f,0x9eabb3,0xc1b8a7,0x8d9da2,0xd1b28a][Math.floor(Math.random()*5)]));obstacles.push({x:bx,z:bz,rx:w*.55,rz:d*.55});cube(bx,h,bz,w+0.5,.5,d+.5,mat(0x4c5860));}}
+// Расширенные кварталы: здания с фасадами, окнами, карнизами и оборудованием крыш.
+const facadeGlass=new THREE.MeshStandardMaterial({color:0x9bc7d5,roughness:.24,metalness:.18,emissive:0x172b34,emissiveIntensity:.12});
+const facadeDark=mat(0x39434a),roofUnit=mat(0x68747a);
+for(let x=-480;x<=480;x+=56)for(let z=-480;z<=480;z+=56){
+ if(Math.abs(x)<70)continue;
+ const cx=x<0?-310:310,bx=cx+Math.round((x-cx)/56)*56+28,bz=Math.round(z/56)*56+28;
+ if(Math.random()<.58){
+  let w=13+Math.random()*13,d=13+Math.random()*13,h=10+Math.random()*38;
+  const wall=mat([0xb9a78f,0x9eabb3,0xc1b8a7,0x8d9da2,0xd1b28a][Math.floor(Math.random()*5)]);
+  cube(bx,0,bz,w,h,d,wall);obstacles.push({x:bx,z:bz,rx:w*.55,rz:d*.55});
+  cube(bx,h,bz,w+.8,.55,d+.8,facadeDark);
+  // Ряды окон на всех четырёх сторонах фасада.
+  const floors=Math.max(2,Math.floor((h-2)/3.2));
+  for(let floor=0;floor<floors;floor++){
+   const wy=1.8+floor*3.1;
+   for(let wx=-w/2+2.2;wx<w/2-1;wx+=3.5){
+    cube(bx+wx,wy,bz+d/2+.035,1.35,1.65,.09,facadeGlass);
+    cube(bx+wx,wy,bz-d/2-.035,1.35,1.65,.09,facadeGlass);
+   }
+   for(let wz=-d/2+2;wz<d/2-1;wz+=3.4){
+    const a=cube(bx+w/2+.035,wy,bz+wz,.09,1.65,1.3,facadeGlass);
+    const b=cube(bx-w/2-.035,wy,bz+wz,.09,1.65,1.3,facadeGlass);
+   }
+  }
+  // Крыша: вентиляционные блоки и парапет.
+  cube(bx,h+.55,bz,w+.4,.35,d+.4,facadeDark);
+  cube(bx-w*.22,h+1.05,bz-d*.18,2.1,.65,1.7,roofUnit);
+  cube(bx+w*.2,h+.9,bz+d*.16,1.3,.4,1.2,roofUnit);
+ }
+}
+// Пальмы и прибрежная зелень формируют узнаваемую береговую линию.
+const palmTrunk=mat(0x806044),palmLeaf=mat(0x28784b);
+for(const cx of [-310,310])for(let i=0;i<18;i++){
+ const x=cx-470+(i%6)*185,z=-610+Math.floor(i/6)*600;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.48,7,7),palmTrunk);
+ trunk.position.set(x,3.5,z);scene.add(trunk);
+ const crown=new THREE.Group();crown.position.set(x,7,z);scene.add(crown);
+ for(let k=0;k<7;k++){
+  const leaf=new THREE.Mesh(new THREE.BoxGeometry(.65,.12,5.5),palmLeaf);
+  leaf.position.z=-2.3;leaf.rotation.y=k*Math.PI*2/7;leaf.rotation.x=-.24; crown.add(leaf);
+ }
+}
 // Уличные фонари и островки зелени вдоль проспектов
 const lampMat=mat(0x30363a),glowMat=new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc45a,emissiveIntensity:.35});
 for(let x=-420;x<=420;x+=84)for(let z=-420;z<=420;z+=84){
