@@ -112,7 +112,7 @@ function buildHome(name,x,z,wallColor,interiorX){
  group.position.set(x,0,z);scene.add(group);obstacles.push({x,z,rx:9.5,rz:8.5});
  // Интерьер вынесен за пределы карты и включается при входе.
  const room=new THREE.Group(),floor=new THREE.Mesh(new THREE.BoxGeometry(16,.3,14),mat(0xb99c79));floor.position.y=0;room.add(floor);
- for(const [wx,wz,ww,hh] of [[0,-7,16,5],[0,7,16,5],[-8,0,5,14],[8,0,5,14]]){const w=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,ww===16?.3:.3),mat(wallColor));w.position.set(wx,hh/2,wz);room.add(w);}
+ for(const [wx,wz,ww,hh] of [[0,-7,16,5],[0,7,16,5],[-8,0,5,14],[8,0,5,14]]){const w=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,ww===16?.3:ww),mat(wallColor));w.position.set(wx,hh/2,wz);room.add(w);}
  const bed=new THREE.Mesh(new THREE.BoxGeometry(4,.65,3),mat(name==='Дом Мии'?0xb65b87:0x426b9b));bed.position.set(-4,.45,-3);room.add(bed);
  const pillow=new THREE.Mesh(new THREE.BoxGeometry(1.4,.28,2.3),mat(0xece7df));pillow.position.set(-4,.9,-3);room.add(pillow);
  const sofa=new THREE.Mesh(new THREE.BoxGeometry(4,1.1,1.5),mat(0x657d73));sofa.position.set(3,.7,1);room.add(sofa);
