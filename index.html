@@ -128,7 +128,7 @@ for(let x=-420;x<=420;x+=84)for(let z=-420;z<=420;z+=84){
 // Пешеходы в разных районах
 const pedestrians=[];function makePerson(x,z,color){let g=new THREE.Group(),skin=mat(0xe4b18b),shirt=mat(color),pants=mat(0x29384b);let torso=new THREE.Mesh(new THREE.BoxGeometry(.65,.85,.35),shirt);torso.position.y=1.15;g.add(torso);let head=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),skin);head.position.y=1.75;g.add(head);let arms=[],legs=[];for(let s of [-1,1]){let a=new THREE.Mesh(new THREE.BoxGeometry(.18,.68,.18),shirt);a.position.set(s*.43,1.15,0);g.add(a);arms.push(a);let l=new THREE.Mesh(new THREE.BoxGeometry(.23,.72,.24),pants);l.position.set(s*.17,.42,0);g.add(l);legs.push(l)}g.position.set(x,0,z);scene.add(g);return {g,arms,legs,phase:Math.random()*6,speed:.012+Math.random()*.018,originX:x,originZ:z};}// NPC появляются на тротуарах вдоль улиц, а не случайно на дорогах или в море.
 const pedestrianSpawns=[];
-for(const cx of [-310,310])for(let n=-6;n<=6;n+=3)for(const side of [-1,1])for(const z of [-280,0,280]){
+for(const cx of [-310,310])for(let n=-6;n<=6;n+=3)for(const side of [-1,1])for(const z of (innerWidth<700?[-280,280]:[-280,0,280])){
  const rw=n%3===0?12:7.5;
  pedestrianSpawns.push([cx+n*56+side*(rw/2+2.2),z]);
 }
@@ -268,7 +268,7 @@ const trafficColors=[0xc74738,0xe0b72f,0x3389ba,0xdddddd,0x3c985f,0x8c65ad,0xd47
 for(const cx of [-310,310]){
  for(let r=-4;r<=4;r++){
   const z=r*56;
-  for(let n=0;n<3;n++){
+  for(let n=0;n<(innerWidth<700?1:3);n++){
    const x=cx-210+n*205;
    const g=makeTrafficCar(trafficColors[(r+4+n)%trafficColors.length],x,z,Math.PI/2);
    trafficCars.push({g,axis:'x',lane:z,speed:.34+(n%3)*.07,baseSpeed:.34+(n%3)*.07,dir:1,home:cx});
@@ -276,7 +276,7 @@ for(const cx of [-310,310]){
  }
  for(let c=-4;c<=4;c++){
   const x=cx+c*56;
-  for(let n=0;n<2;n++){
+  for(let n=0;n<(innerWidth<700?1:2);n++){
    const z=-210+n*420;
    const g=makeTrafficCar(trafficColors[(c+4+n+2)%trafficColors.length],x,z,0);
    trafficCars.push({g,axis:'z',lane:x,speed:.3+(n%2)*.08,baseSpeed:.3+(n%2)*.08,dir:1,home:cx});
@@ -355,7 +355,7 @@ const heroHair=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8),mat(0x30231d));
 const districtTag=document.createElement('div');districtTag.textContent='КАРТА 5 · COAST SANTOS';districtTag.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);padding:7px 12px;border:1px solid #ffffff55;border-radius:12px;background:#102333d9;color:#fff;font:700 12px system-ui;letter-spacing:1px;z-index:3;pointer-events:none';document.body.appendChild(districtTag);
 const towerGlass=new THREE.MeshStandardMaterial({color:0x527f98,metalness:.55,roughness:.28});
 function skylineTower(x,z,w,d,h,color){cube(x,0,z,w,h,d,mat(color));for(let y=3;y<h-2;y+=4){for(let side of [-1,1]){const win=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.85,.08),towerGlass);win.position.set(x,y,z+side*(d/2+.045));scene.add(win);}for(let side of [-1,1]){const win=new THREE.Mesh(new THREE.BoxGeometry(.08,.85,d*.72),towerGlass);win.position.set(x+side*(w/2+.045),y,z);scene.add(win);}}cube(x,h,z,w+.8,.5,d+.8,mat(0x303a44));cube(x,h+1.4,z,w*.34,2.3,d*.34,mat(0x465b68));obstacles.push({x,z,rx:w*.56,rz:d*.56});}
-[[-165,-35,20,20,48,0x8999a2],[-125,-70,24,22,72,0x71899a],[-82,-35,18,18,58,0xb0a38f],[-35,-80,25,24,88,0x728b9b],[18,-38,22,20,64,0x9dabb1],[68,-75,25,22,96,0x7d929d],[118,-35,22,22,55,0xb6a58f],[165,-80,20,20,76,0x8297a2],[-145,35,20,22,62,0x8e9da5],[-88,55,25,20,82,0x71899a],[-28,40,22,22,53,0xb5a58e],[35,52,24,22,75,0x879ba5],[96,45,20,20,60,0x9babb0],[150,35,22,22,68,0x71889a]].forEach(v=>skylineTower(...v));
+[[-165,-35,20,20,48,0x8999a2],[-125,-70,24,22,72,0x71899a],[-82,-35,18,18,58,0xb0a38f],[-35,-80,25,24,88,0x728b9b],[18,-38,22,20,64,0x9dabb1],[68,-75,25,22,96,0x7d929d],[118,-35,22,22,55,0xb6a58f],[165,-80,20,20,76,0x8297a2],[-145,35,20,22,62,0x8e9da5],[-88,55,25,20,82,0x71899a],[-28,40,22,22,53,0xb5a58e],[35,52,24,22,75,0x879ba5],[96,45,20,20,60,0x9babb0],[150,35,22,22,68,0x71889a]].map(v=>[v[0]+210,v[1]+130,...v.slice(2)]).forEach(v=>skylineTower(...v));
 curvedRoad([[-430,-245],[-330,-205],[-230,-175],[-110,-165],[20,-180],[150,-225],[260,-285],[365,-350],[445,-390]],15);
 curvedRoad([[-250,210],[-190,155],[-110,115],[-25,105],[65,125],[145,180],[220,250]],10);
 // Аэропорт: взлётная полоса, терминал, ангары и самолёт.
@@ -384,7 +384,7 @@ const field=new THREE.Mesh(new THREE.CircleGeometry(29,32),mat(0x4b9854));field.
 function districtBoard(x,z,label){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#153e34';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.strokeRect(5,5,502,118);ctx.fillStyle='white';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,66);const tex=new THREE.CanvasTexture(canvas),mesh=new THREE.Mesh(new THREE.PlaneGeometry(13,3.25),new THREE.MeshBasicMaterial({map:tex}));mesh.position.set(x,5,z);scene.add(mesh);}
 districtBoard(-160,105,'DOWNTOWN');districtBoard(410,-245,'AIRPORT');districtBoard(-495,-65,'PORT');districtBoard(-80,420,'HILLS');
 
-let frameCount=0;function animate(){requestAnimationFrame(animate);frameCount++;
+let frameCount=0,lastMobileFrame=0;function animate(){requestAnimationFrame(animate);const now=performance.now();if(innerWidth<700&&now-lastMobileFrame<33)return;lastMobileFrame=now;frameCount++;
 // Сначала рассчитываем фазы светофоров: они нужны анимации пешеходов ниже.
 const signalTime=(performance.now()/1000)%18;
 const horizontalGreen=signalTime<7;
