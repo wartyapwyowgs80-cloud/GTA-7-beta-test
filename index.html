@@ -40,15 +40,24 @@ for(let n=-8;n<=8;n++){
   cube(cx,.08,p,500,.32,w,road);
   for(let side of [-1,1]){
    cube(cx+p+side*(w/2+1.35),.12,0,2.4,.28,1080,mat(0xb7b5a8));
-   for(const half of [-1,1])cube(cx+half*155,.12,p+side*(w/2+1.35),190,.28,2.4,mat(0xb7b5a8));
+   cube(cx,.12,p+side*(w/2+1.35),500,.28,2.4,mat(0xb7b5a8));
   }
   if(avenue){
-   for(let t=-520;t<520;t+=24)cube(cx+p-.55,.27,t,.13,.04,11,line),cube(cx+p+.55,.27,t,.13,.04,11,line);
-   for(const half of [-1,1])for(let t=-250;t<250;t+=24)cube(cx+half*155+t,.27,p-.55,11,.04,.13,line),cube(cx+half*155+t,.27,p+.55,11,.04,.13,line);
+   for(let t=-520;t<520;t+=24)cube(cx+p-.55,.405,t,.13,.04,11,line),cube(cx+p+.55,.405,t,.13,.04,11,line);
+   for(const half of [-1,1])for(let t=-250;t<250;t+=24)cube(cx+half*155+t,.405,p-.55,11,.04,.13,line),cube(cx+half*155+t,.405,p+.55,11,.04,.13,line);
   }else{
-   for(let t=-520;t<520;t+=30)cube(cx+p,.27,t,.12,.04,8,line);
-   for(const half of [-1,1])for(let t=-250;t<250;t+=30)cube(cx+half*155+t,.27,p,8,.04,.12,line);
+   for(let t=-520;t<520;t+=30)cube(cx+p,.405,t,.12,.04,8,line);
+   for(const half of [-1,1])for(let t=-250;t<250;t+=30)cube(cx+half*155+t,.405,p,8,.04,.12,line);
   }
+ }
+}
+// Зебры на главных перекрёстках; разметка поднята над поверхностью асфальта.
+const crosswalkMat=mat(0xe8e5d8);
+for(const cx of [-310,310])for(let ix=-6;ix<=6;ix+=3)for(let iz=-6;iz<=6;iz+=3){
+ const x=cx+ix*56,z=iz*56;
+ for(let k=-3;k<=3;k++){
+  cube(x+k*1.25,.405,z-4.1,.72,.035,3.6,crosswalkMat);
+  cube(x-4.1,.405,z+k*1.25,3.6,.035,.72,crosswalkMat);
  }
 }
 // Главный автомобильный мост с опорами, ограждениями и полосами.
@@ -255,7 +264,7 @@ function trafficLight(x,z,rot=0){
  for(let j=0;j<3;j++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshStandardMaterial({color:0x333333,emissive:0x000000}));bulb.position.set(x,3.62-j*.5,z+.24);scene.add(bulb);bulbs.push(bulb);}
  trafficSignals.push({x,z,bulbs});
 }
-for(const cx of [-310,310])for(let x=cx-224;x<=cx+224;x+=56)for(let z=-224;z<=224;z+=56)trafficLight(x+8,z+8);
+for(const cx of [-310,310])for(let ix=-4;ix<=4;ix+=3)for(let iz=-4;iz<=4;iz+=3)trafficLight(cx+ix*56+8,iz*56+8);
 // Жилые дома Мии и Джея: окна, входные двери и настоящие комнаты внутри.
 const homes=[];
 function buildHome(name,x,z,wallColor,interiorX){
