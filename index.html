@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Coast City</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:white;font:16px system-ui;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}#hud{position:fixed;top:12px;left:12px;background:#07131dcc;padding:9px 13px;border-radius:12px;font-weight:700;pointer-events:none}#pad{position:fixed;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}.group{display:flex;gap:12px}.ctrl{pointer-events:auto;border:1px solid #ffffff66;background:#142b3dcc;color:white;border-radius:18px;width:68px;height:68px;font-size:25px;touch-action:none}.ctrl:active{background:#e0a52b}#hint{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;color:#d9e3e8;pointer-events:none}
+</style><canvas id="g"></canvas><div id="hud">COAST CITY · свободная поездка</div><div id="pad"><div class="group"><button class="ctrl" data-k="left">◀</button><button class="ctrl" data-k="right">▶</button></div><div class="group"><button class="ctrl" data-k="back">▼</button><button class="ctrl" data-k="go">▲</button></div></div><div id="hint">Поворот ◀ ▶ · Газ ▲ · Тормоз / назад ▼</div>
+<script>
+const c=document.getElementById('g'),x=c.getContext('2d');let W,H,dpr,px=0,pz=0,a=0,v=0,keys={};function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}onresize=resize;resize();
+document.querySelectorAll('.ctrl').forEach(b=>{let k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();keys[k]=1};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});onkeydown=e=>keys[e.key==='ArrowUp'||e.key==='w'?'go':e.key==='ArrowDown'||e.key==='s'?'back':e.key==='ArrowLeft'||e.key==='a'?'left':e.key==='ArrowRight'||e.key==='d'?'right':e.key]=1;onkeyup=e=>keys[e.key==='ArrowUp'||e.key==='w'?'go':e.key==='ArrowDown'||e.key==='s'?'back':e.key==='ArrowLeft'||e.key==='a'?'left':e.key==='ArrowRight'||e.key==='d'?'right':e.key]=0;
+function road(wx,wz){let gx=Math.round(wx/260),gz=Math.round(wz/260);let dx=Math.abs(wx-gx*260),dz=Math.abs(wz-gz*260);return dx<24||dz<24}
+function draw(){v+=(keys.go?.16:0)-(keys.back?.13:0);v*=.985;v=Math.max(-2.8,Math.min(5,v));a+=(keys.right?1:0)-(keys.left?1:0);if(Math.abs(v)>.08){px+=Math.sin(a)*v;pz+=Math.cos(a)*v}
+x.fillStyle='#6d9b63';x.fillRect(0,0,W,H);
+let scale=1.5,ox=W/2,oy=H/2;
+for(let ix=-5;ix<6;ix++)for(let iz=-5;iz<6;iz++){let wx=Math.floor(px/260)*260+ix*260, wz=Math.floor(pz/260)*260+iz*260;let sx=ox+(wx-px)*scale,sy=oy+(wz-pz)*scale;
+x.fillStyle='#4b4d50';x.fillRect(sx-20,sy-20,40,40);
+x.fillStyle='#d5c7a2';x.fillRect(sx-105,sy-105,210,210);
+x.fillStyle='#7eaa70';x.fillRect(sx-91,sy-91,182,182);
+if((Math.abs(ix*7+iz*3)%4)===0){x.fillStyle='#c8b18b';x.fillRect(sx-72,sy-55,58,43);x.fillRect(sx+18,sy+15,60,55)}else{x.fillStyle='#9babb0';x.fillRect(sx-65,sy-65,130,130)}
+x.fillStyle='#397a43';for(let t=0;t<3;t++){x.beginPath();x.arc(sx-45+t*40,sy+65,8,0,7);x.fill()}}
+x.fillStyle='#3d4145';x.fillRect(0,oy-36,W,72);x.fillRect(ox-36,0,72,H);
+x.strokeStyle='#e7d68c';x.setLineDash([18,16]);x.lineWidth=2;x.beginPath();x.moveTo(0,oy);x.lineTo(W,oy);x.moveTo(ox,0);x.lineTo(ox,H);x.stroke();x.setLineDash([]);
+x.fillStyle='#f0bd38';x.save();x.translate(ox,oy);x.rotate(a);x.fillRect(-13,-23,26,46);x.fillStyle='#b9e2ef';x.fillRect(-9,-14,18,12);x.fillStyle='#222';x.fillRect(-15,-16,4,10);x.fillRect(11,-16,4,10);x.fillRect(-15,8,4,10);x.fillRect(11,8,4,10);x.restore();
+x.fillStyle='white';x.font='13px system-ui';x.fillText('Скорость: '+Math.round(Math.abs(v)*24)+' км/ч',12,H-105);
+requestAnimationFrame(draw)}draw();
+</script></html>
