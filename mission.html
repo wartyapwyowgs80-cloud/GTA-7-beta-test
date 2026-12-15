@@ -88,7 +88,7 @@ function drawBigMap(){
  const w=mapFrame.clientWidth,h=mapFrame.clientHeight,d=Math.min(devicePixelRatio||1,2);
  bigMap.width=w*d;bigMap.height=h*d;bm.setTransform(d,0,0,d,0,0);
  bm.fillStyle='#168fc1';bm.fillRect(0,0,w,h);
- const s=Math.min(w/1120,h/1320)*bmZoom,cx=w/2+bmX,cy=h/2+bmY,X=x=>cx+x*s,Y=z=>cy+z*s;
+ const s=Math.min(w/1120,h/1320)*bmZoom*0.88,cx=w/2+bmX,cy=h/2+bmY,X=x=>cx+x*s,Y=z=>cy+z*s;
  bm.save();bm.beginPath();bm.rect(0,0,w,h);bm.clip();bm.translate(cx,cy);bm.scale(s,s);
  // Coastline: a large irregular island, not a square grid.
  const island=()=>{bm.beginPath();bm.moveTo(-80,-625);bm.bezierCurveTo(45,-590,175,-620,255,-530);bm.bezierCurveTo(370,-485,445,-365,405,-250);bm.bezierCurveTo(510,-145,465,-35,400,55);bm.bezierCurveTo(455,165,385,285,315,340);bm.bezierCurveTo(270,475,155,590,40,635);bm.bezierCurveTo(-75,680,-175,585,-235,510);bm.bezierCurveTo(-360,455,-440,355,-405,235);bm.bezierCurveTo(-500,125,-465,10,-420,-95);bm.bezierCurveTo(-475,-205,-390,-330,-310,-390);bm.bezierCurveTo(-270,-525,-185,-600,-80,-625);bm.closePath();};
