@@ -20,7 +20,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
 (()=>{if(!window.THREE){document.getElementById('mode').textContent='Не удалось загрузить 3D';return}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd9f4);scene.fog=new THREE.Fog(0x9bd9f4,260,850);
-const camera=new THREE.PerspectiveCamera(61,innerWidth/innerHeight,.1,1800);const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=false;document.body.appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(61,innerWidth/innerHeight,.1,1800);const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?.8:1));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=false;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdff4ff,0x526447,1.75));const sun=new THREE.DirectionalLight(0xfff1d8,2.7);sun.position.set(-90,140,75);sun.castShadow=false;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.76,metalness:.035});const grass=mat(0x70a85e),road=mat(0x343a40),line=mat(0xe6d28a),sand=mat(0xe6d09b),sea=mat(0x258bb0);
 function cube(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.castShadow=false;o.receiveShadow=false;scene.add(o);return o}
@@ -91,17 +91,12 @@ for(let x=-480;x<=480;x+=56)for(let z=-480;z<=480;z+=56){
   const wall=mat([0xb9a78f,0x9eabb3,0xc1b8a7,0x8d9da2,0xd1b28a][Math.floor(Math.random()*5)]);
   cube(bx,0,bz,w,h,d,wall);obstacles.push({x:bx,z:bz,rx:w*.55,rz:d*.55});
   cube(bx,h,bz,w+.8,.55,d+.8,facadeDark);
-  // Ряды окон на всех четырёх сторонах фасада.
-  const floors=Math.max(2,Math.floor((h-2)/3.2));
+  // Оптимизированные окна: меньше отдельных объектов для плавной работы на телефонах.
+  const floors=Math.max(2,Math.floor((h-2)/5.5));
   for(let floor=0;floor<floors;floor++){
-   const wy=1.8+floor*3.1;
-   for(let wx=-w/2+2.2;wx<w/2-1;wx+=3.5){
-    cube(bx+wx,wy,bz+d/2+.035,1.35,1.65,.09,facadeGlass);
-    cube(bx+wx,wy,bz-d/2-.035,1.35,1.65,.09,facadeGlass);
-   }
-   for(let wz=-d/2+2;wz<d/2-1;wz+=3.4){
-    const a=cube(bx+w/2+.035,wy,bz+wz,.09,1.65,1.3,facadeGlass);
-    const b=cube(bx-w/2-.035,wy,bz+wz,.09,1.65,1.3,facadeGlass);
+   const wy=2.1+floor*5.2;
+   for(let wx=-w/2+3;wx<w/2-1;wx+=5.2){
+    cube(bx+wx,wy,bz+d/2+.035,1.8,2.1,.09,facadeGlass);
    }
   }
   // Крыша: вентиляционные блоки и парапет.
@@ -420,20 +415,22 @@ trafficCars.forEach(t=>{
  let nearCross=false;
  if(t.axis==='x'){const ix=t.home+Math.round((t.g.position.x-t.home)/56)*56;nearCross=Math.abs(t.g.position.x-ix)<10;}
  else{const iz=Math.round(t.g.position.z/56)*56;nearCross=Math.abs(t.g.position.z-iz)<10;}
- // Проверяем только машины в той же полосе: очередь останавливается без тяжёлого полного перебора столкновений.
- let gap=Infinity;
- for(const other of trafficCars){
-  if(other===t||other.axis!==t.axis||Math.abs(other.lane-t.lane)>1)continue;
-  const delta=t.axis==='x'?(other.g.position.x-t.g.position.x)*t.dir:(other.g.position.z-t.g.position.z)*t.dir;
-  if(delta>0&&delta<gap)gap=delta;
+ // Дорогая проверка очередей выполняется раз в 5 кадров, между проверками используется кэш.
+ if(frameCount%5===0||t.g.userData.cachedGap===undefined){
+  let gap=Infinity;
+  for(const other of trafficCars){
+   if(other===t||other.axis!==t.axis||Math.abs(other.lane-t.lane)>1)continue;
+   const delta=t.axis==='x'?(other.g.position.x-t.g.position.x)*t.dir:(other.g.position.z-t.g.position.z)*t.dir;
+   if(delta>0&&delta<gap)gap=delta;
+  }
+  t.g.userData.cachedGap=gap;
  }
+ const gap=t.g.userData.cachedGap;
  const signalStop=nearCross&&!allowed;
  t.speed=signalStop?0:gap<5.2?0:Math.min(t.baseSpeed,(gap-4.2)*.22);
  if(gap<5.2)t.g.userData.crashed=true;
- const next=t.g.position.clone();
- if(t.axis==='x')next.x+=t.speed*t.dir;else next.z+=t.speed*t.dir;
- if(t.axis==='x'){t.g.position.x=next.x;t.g.position.z=t.lane;if(t.g.position.x>t.home+250)t.g.position.x=t.home-250;}
- else{t.g.position.z=next.z;t.g.position.x=t.lane;if(t.g.position.z>500)t.g.position.z=-500;}
+ if(t.axis==='x'){t.g.position.x+=t.speed*t.dir;t.g.position.z=t.lane;if(t.g.position.x>t.home+250)t.g.position.x=t.home-250;}
+ else{t.g.position.z+=t.speed*t.dir;t.g.position.x=t.lane;if(t.g.position.z>500)t.g.position.z=-500;}
 });
 const exitButton=document.getElementById('exit');if(mode==='car'){exitButton.style.display='block';exitButton.textContent='🚶 Выйти из авто';}else if(mode==='walk'&&!entering){const nearPlayerCar=person.position.distanceTo(car.position)<=10;exitButton.style.display=nearPlayerCar?'block':'none';exitButton.textContent='🚗 Сесть в авто';}else{exitButton.style.display='none';}const nearHome=mode==='walk'&&!activeHome?homes.find(h=>Math.hypot(person.position.x-h.x,person.position.z-(h.z+10))<15):null;if(nearHome){homeBtn.style.display='block';homeBtn.textContent='🏠 Войти: '+nearHome.name;}else if(!activeHome){homeBtn.style.display='none';}const target=new THREE.Vector3(obj.position.x,mode==='car'?1.5:1.3,obj.position.z);const behind=new THREE.Vector3(obj.position.x-Math.sin(obj.rotation.y)*10,mode==='car'?7:5,obj.position.z-Math.cos(obj.rotation.y)*10);camera.position.lerp(behind,.12);camera.lookAt(target);renderer.render(scene,camera);if(frameCount%6===0)drawMap();const crash=document.getElementById('crash');crash.style.display=performance.now()<crashUntil?'flex':'none';document.getElementById('speed').textContent=mode==='car'?Math.round(Math.abs(speed)*300)+' км/ч':'Пешком';document.getElementById('area').textContent=obj.position.x>300&&obj.position.z< -220?'Аэропорт ✈️':obj.position.x< -420?'Порт и пляж ⚓':obj.position.z>300?'Холмы и виллы 🌴':Math.abs(obj.position.x)<190&&Math.abs(obj.position.z)<130?'Деловой центр 🏙️':obj.position.x>210&&obj.position.z>210?'Стадион 🏟️':'Coast Santos 🌆'}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
