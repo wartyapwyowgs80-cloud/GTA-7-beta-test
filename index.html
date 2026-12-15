@@ -153,6 +153,27 @@ const prisonSign=new THREE.Mesh(new THREE.BoxGeometry(8,1.5,.25),mat(0xc9d2dc));
 for(let x of [-5,-3,-1,1,3,5]){const bar=new THREE.Mesh(new THREE.BoxGeometry(.12,3,.12),mat(0x252b32));bar.position.set(x,1.5,6.7);prison.add(bar);}
 prison.position.set(-28,0,-3);scene.add(prison);
 let missionStage=0;
+// НОВАЯ ПРОСТАЯ КАРТА: один пустой остров посреди океана.
+{
+ const lights=scene.children.filter(o=>o.isLight);
+ scene.clear();lights.forEach(o=>scene.add(o));
+ const oceanMat=new THREE.MeshStandardMaterial({color:0x167fa6,roughness:.32,metalness:.08});
+ const beachMat=new THREE.MeshStandardMaterial({color:0xe8d29b,roughness:1});
+ const grassMat=new THREE.MeshStandardMaterial({color:0x78a95d,roughness:1});
+ const ocean=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),oceanMat);ocean.rotation.x=-Math.PI/2;ocean.position.y=-1;scene.add(ocean);
+ const beach=new THREE.Mesh(new THREE.CircleGeometry(155,96),beachMat);beach.rotation.x=-Math.PI/2;beach.position.y=-.55;scene.add(beach);
+ const land=new THREE.Mesh(new THREE.CircleGeometry(139,96),grassMat);land.rotation.x=-Math.PI/2;land.position.y=-.35;scene.add(land);
+ scene.add(person);
+ scene.background=new THREE.Color(0x9bd9f4);
+ scene.fog=new THREE.Fog(0x9bd9f4,300,1000);
+ document.getElementById('map').style.display='none';
+ document.getElementById('area').textContent='Пустой остров';
+ document.getElementById('mission').style.display='none';
+ document.getElementById('exit').style.display='none';
+ document.getElementById('heroSwitch').style.display='none';
+ document.getElementById('hud').innerHTML='<b>🏝️ ОСТРОВ</b><br><span id="mode">🚶 Пешком</span><br><span id="speed">0 км/ч</span><br><span id="area">Пустой остров</span>';
+}
+
 const mission=document.getElementById('mission'),missionBtn=document.getElementById('missionBtn');
 document.getElementById('playGame').addEventListener('click',()=>{document.getElementById('startScreen').style.display='none';mission.style.display='block';});
 function missionText(title,body,button,small='МИССИЯ 1 · ВЫХОД НА СВОБОДУ'){mission.querySelector('small').textContent=small;mission.querySelector('h2').textContent=title;mission.querySelector('p').textContent=body;missionBtn.textContent=button;}
