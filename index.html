@@ -56,8 +56,8 @@ const crosswalkMat=mat(0xe8e5d8);
 for(const cx of [-310,310])for(let ix=-6;ix<=6;ix+=3)for(let iz=-6;iz<=6;iz+=3){
  const x=cx+ix*56,z=iz*56;
  for(let k=-3;k<=3;k++){
-  cube(x+k*1.25,.405,z-4.1,.72,.035,3.6,crosswalkMat);
-  cube(x-4.1,.405,z+k*1.25,3.6,.035,.72,crosswalkMat);
+  cube(x,.405,z+k*1.25,11.4,.035,.72,crosswalkMat);
+  cube(x+k*1.25,.405,z,.72,.035,11.4,crosswalkMat);
  }
 }
 // Главный автомобильный мост с опорами, ограждениями и полосами.
@@ -79,7 +79,7 @@ const shopColors=[0xd8794c,0x4f9bce,0xad72bc,0xb18a4d,0x9b6b4c,0x62a985,0xcf704b
 const names=['🍔 Бургерная','🛒 Мини-маркет','👕 Одежда','🔧 Автосервис','☕ Кофейня','💊 Аптека','🍕 Пиццерия','⛽ Заправка','🎮 Игры','🏪 Супермаркет'];
 const shops=[],obstacles=[];for(let i=0;i<10;i++){const cx=i<5?-310:310;let x=cx+((i%5)-2)*56+28,z=(Math.floor(i/5)===0?-140:140);let b=cube(x,0,z,18,8,15,mat(shopColors[i]));obstacles.push({x,z,rx:10,rz:8});cube(x,8.05,z,19,.7,16,mat(0x3c4650));cube(x,3,z+7.7,7,3,.25,mat(0x9bd5e8));shops.push({x,z,name:names[i]});}const extraShops=[[-210,42,"Кофейня"],[-154,155,"Бутик"],[-42,-210,"Пиццерия"],[98,-210,"Заправка"],[210,-98,"Супермаркет"],[266,42,"Автосервис"],[-266,-98,"Игровой магазин"],[42,266,"Бургерная"],[-98,266,"Аптека"],[322,210,"Магазин"],[-322,210,"Тако-бар"],[210,322,"Торговый центр"]];extraShops.forEach(([x,z,name],i)=>{const w=15+(i%3)*3,d=13+(i%2)*3,h=7+(i%4)*2;cube(x,0,z,w,h,d,mat(shopColors[i%shopColors.length]));cube(x,h,z,w+.5,.6,d+.5,mat(0x394550));cube(x,2.7,z+d/2+.03,5,2.6,.18,mat(0x9bd5e8));obstacles.push({x,z,rx:w*.58,rz:d*.58});shops.push({x,z,name});});
 for(let x=-145;x<=145;x+=48)for(let z=-145;z<=145;z+=48){if(Math.abs(x%56)>14&&Math.abs(z%56)>12){cube(x,0,z,2,7,2,mat(0x765034));let crown=new THREE.Mesh(new THREE.ConeGeometry(5,11,8),mat(0x287345));crown.position.set(x,10,z);scene.add(crown);obstacles.push({x,z,rx:3.5,rz:3.5})}}
-for(let i=0;i<18;i++){let x=105+i%6*13,z=100+Math.floor(i/6)*13;cube(x,0,z,8,Math.random()*12+8,8,mat([0x9babb0,0xb9a68c,0x8e9caa][i%3]));obstacles.push({x,z,rx:5,rz:5});}
+// Убрана плотная группа зданий у центрального перекрёстка: она перекрывала проезд и обзор.
 // Расширенные кварталы, жилые дома и районы города
 for(let x=-480;x<=480;x+=56)for(let z=-480;z<=480;z+=56){if(Math.abs(x)<70)continue;const cx=x<0?-310:310;const bx=cx+Math.round((x-cx)/56)*56+28,bz=Math.round(z/56)*56+28;if(Math.random()<.58){let w=13+Math.random()*13,d=13+Math.random()*13,h=10+Math.random()*38;cube(bx,0,bz,w,h,d,mat([0xb9a78f,0x9eabb3,0xc1b8a7,0x8d9da2,0xd1b28a][Math.floor(Math.random()*5)]));obstacles.push({x:bx,z:bz,rx:w*.55,rz:d*.55});cube(bx,h,bz,w+0.5,.5,d+.5,mat(0x4c5860));}}
 // Уличные фонари и островки зелени вдоль проспектов
@@ -264,7 +264,7 @@ function trafficLight(x,z,rot=0){
  for(let j=0;j<3;j++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshStandardMaterial({color:0x333333,emissive:0x000000}));bulb.position.set(x,3.62-j*.5,z+.24);scene.add(bulb);bulbs.push(bulb);}
  trafficSignals.push({x,z,bulbs});
 }
-for(const cx of [-310,310])for(let ix=-4;ix<=4;ix+=3)for(let iz=-4;iz<=4;iz+=3)trafficLight(cx+ix*56+8,iz*56+8);
+for(const cx of [-310,310])for(let ix=-6;ix<=6;ix+=3)for(let iz=-6;iz<=6;iz+=3)trafficLight(cx+ix*56+8,iz*56+8);
 // Жилые дома Мии и Джея: окна, входные двери и настоящие комнаты внутри.
 const homes=[];
 function buildHome(name,x,z,wallColor,interiorX){
