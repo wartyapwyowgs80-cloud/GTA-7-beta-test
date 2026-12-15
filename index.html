@@ -12,8 +12,8 @@ const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);const
 scene.add(new THREE.HemisphereLight(0xffffff,0x557044,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-40,80,30);sun.castShadow=true;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.88});const grass=mat(0x70a85e),road=mat(0x343a40),line=mat(0xe6d28a),sand=mat(0xe6d09b),sea=mat(0x258bb0);
 function cube(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-cube(0,-.3,0,500,.5,500,grass);cube(-125,-.05,0,90,.2,480,sea);cube(-76,-.02,0,8,.15,480,sand);
-for(let n=-5;n<=5;n++){let p=n*28;cube(p,.22,0,9,.12,360,road);cube(0,.22,p,360,.12,9,road);for(let t=-160;t<160;t+=18){cube(p,.35,t, .18,.025,7,line);cube(t,.35,p,7,.025,.18,line)}}
+cube(0,-1,0,500,.5,500,grass);cube(-125,-.05,0,90,.2,480,sea);cube(-76,-.02,0,8,.15,480,sand);
+for(let n=-5;n<=5;n++){let p=n*28;cube(p,.05,0,16,.3,420,road);cube(0,.05,p,420,.3,16,road);for(let t=-160;t<160;t+=18){cube(p,.36,t, .28,.04,9,line);cube(t,.36,p,9,.04,.28,line)}}
 const shopColors=[0xd8794c,0x4f9bce,0xad72bc,0xb18a4d,0x9b6b4c,0x62a985,0xcf704b,0xd1a342,0x7768bd,0x579d78];
 const names=['🍔 Бургерная','🛒 Мини-маркет','👕 Одежда','🔧 Автосервис','☕ Кофейня','💊 Аптека','🍕 Пиццерия','⛽ Заправка','🎮 Игры','🏪 Супермаркет'];
 const shops=[],obstacles=[];for(let i=0;i<10;i++){let x=(i%5-2)*56+14,z=(Math.floor(i/5)-.5)*105-10;let b=cube(x,0,z,18,8,15,mat(shopColors[i]));obstacles.push({x,z,rx:10,rz:8});cube(x,8.05,z,19,.7,16,mat(0x3c4650));cube(x,3,z+7.7,7,3,.25,mat(0x9bd5e8));shops.push({x,z,name:names[i]});}
