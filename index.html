@@ -87,41 +87,30 @@ const mapDistricts=[{x:0,z:0,n:'Деловой центр 🏙️'},{x:330,z:-35
 function drawBigMap(){
  const w=mapFrame.clientWidth,h=mapFrame.clientHeight,d=Math.min(devicePixelRatio||1,2);
  bigMap.width=w*d;bigMap.height=h*d;bm.setTransform(d,0,0,d,0,0);
- bm.fillStyle='#168fc1';bm.fillRect(0,0,w,h);
+ bm.fillStyle='#267fa2';bm.fillRect(0,0,w,h);
  const s=Math.min(w/1120,h/1320)*bmZoom*0.88,cx=w/2+bmX,cy=h/2+bmY,X=x=>cx+x*s,Y=z=>cy+z*s;
  bm.save();bm.beginPath();bm.rect(0,0,w,h);bm.clip();bm.translate(cx,cy);bm.scale(s,s);
- // Dense coastal city with boroughs, river and bridges — inspired by the urban feel of GTA IV.
- bm.beginPath();bm.moveTo(-80,-625);bm.bezierCurveTo(65,-610,170,-590,260,-520);bm.bezierCurveTo(370,-455,430,-330,390,-225);bm.bezierCurveTo(470,-125,455,-5,390,90);bm.bezierCurveTo(445,205,350,330,265,375);bm.bezierCurveTo(190,505,55,595,-80,610);bm.bezierCurveTo(-210,625,-340,515,-390,405);bm.bezierCurveTo(-465,290,-435,150,-405,60);bm.bezierCurveTo(-455,-75,-430,-220,-350,-325);bm.bezierCurveTo(-285,-475,-190,-585,-80,-625);bm.closePath();
- bm.fillStyle='#d5c59a';bm.fill();bm.lineWidth=28;bm.strokeStyle='#e7d5a4';bm.stroke();bm.save();bm.clip();
- // Borough blocks with varied building footprints
- for(let row=0;row<25;row++)for(let col=0;col<18;col++){
-  const x=-390+col*45+(row%2)*5,z=-565+row*47;
-  if(Math.abs(x)>385-Math.abs(z)*.16)continue;
-  bm.fillStyle=['#aeb4ae','#b9b6aa','#929e9d','#c2b9a7','#9ba8a5'][(row*7+col*3)%5];bm.fillRect(x,z,38,39);
-  bm.fillStyle='#777f7c';bm.fillRect(x+4,z+5,29,2);bm.fillStyle='#e8dfc7';bm.fillRect(x+4,z+12,4,4);bm.fillRect(x+17,z+12,4,4);bm.fillRect(x+28,z+12,4,4);
- }
- // Waterfront parks
- bm.fillStyle='#6b9861';bm.fillRect(-355,-470,80,150);bm.fillRect(265,230,75,125);
- // River crossing the city, with a wide harbor mouth
- bm.beginPath();bm.moveTo(-30,-640);bm.bezierCurveTo(-95,-430,110,-320,40,-130);bm.bezierCurveTo(-5,25,-155,135,-80,300);bm.bezierCurveTo(-45,430,-15,520,20,650);bm.lineWidth=118;bm.strokeStyle='#168fc1';bm.stroke();
- // road helper: dark outline and light road surface
- function road(p,width=13){bm.beginPath();bm.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)bm.lineTo(p[i][0],p[i][1]);bm.lineCap='round';bm.lineJoin='round';bm.strokeStyle='#525b5b';bm.lineWidth=width+5;bm.stroke();bm.strokeStyle='#d8d0b9';bm.lineWidth=width;bm.stroke();}
- // Main avenues and curving waterfront expressways
- road([[-390,-330],[-240,-250],[-80,-215],[95,-250],[300,-350]],20);
- road([[-350,330],[-180,230],[20,205],[210,250],[350,360]],20);
- road([[-360,-40],[-220,-10],[-70,35],[90,15],[270,-30],[380,10]],17);
- road([[-300,480],[-180,360],[-100,210],[-80,50],[-130,-130],[-240,-310]],16);
- road([[300,460],[230,300],[210,140],[260,-20],[320,-180],[350,-360]],16);
- // Organic local street network, not a rigid square grid
- for(let k=0;k<8;k++){const x=-300+k*85;road([[x,-540],[x-24,-350],[x+15,-160],[x-8,40],[x+22,250],[x+5,500]],8);}
- for(let k=0;k<12;k++){const z=-470+k*82;road([[-370,z],[ -210,z+18],[ -40,z-12],[140,z+15],[355,z-8]],8);}
- // Three bridges over the river
- for(const z of [-350,-40,275]){bm.fillStyle='#666f70';bm.fillRect(-105,z-18,230,36);bm.fillStyle='#e4d7b8';bm.fillRect(-105,z-9,230,18);bm.strokeStyle='#fff0c9';bm.lineWidth=2;for(let x=-85;x<120;x+=24){bm.beginPath();bm.moveTo(x,z-7);bm.lineTo(x,z+7);bm.stroke();}}
- // Central park and stadium
- bm.fillStyle='#60945a';bm.beginPath();bm.ellipse(-255,185,75,115,-.25,0,Math.PI*2);bm.fill();
- bm.fillStyle='#c2c7b5';bm.beginPath();bm.ellipse(255,300,68,48,0,0,Math.PI*2);bm.fill();bm.fillStyle='#4b9956';bm.beginPath();bm.ellipse(255,300,50,33,0,0,Math.PI*2);bm.fill();
+ const land=()=>{bm.beginPath();bm.moveTo(-145,-635);bm.bezierCurveTo(-15,-655,150,-610,250,-535);bm.bezierCurveTo(355,-465,430,-365,405,-250);bm.bezierCurveTo(485,-135,460,-30,410,70);bm.bezierCurveTo(455,180,390,300,285,385);bm.bezierCurveTo(200,510,55,615,-95,625);bm.bezierCurveTo(-235,635,-365,525,-405,405);bm.bezierCurveTo(-470,285,-440,155,-410,55);bm.bezierCurveTo(-465,-75,-430,-220,-365,-335);bm.bezierCurveTo(-315,-475,-235,-590,-145,-635);bm.closePath();};
+ land();bm.fillStyle='#c9c3a5';bm.fill();bm.lineWidth=34;bm.strokeStyle='#e3d2a5';bm.stroke();bm.save();bm.clip();
+ bm.fillStyle='#7fa06d';bm.beginPath();bm.ellipse(-275,205,95,145,-.3,0,Math.PI*2);bm.fill();bm.fillStyle='#76996b';bm.beginPath();bm.ellipse(300,-420,70,95,.5,0,Math.PI*2);bm.fill();
+ bm.beginPath();bm.moveTo(-35,-660);bm.bezierCurveTo(-110,-485,95,-370,45,-205);bm.bezierCurveTo(15,-80,-145,30,-92,180);bm.bezierCurveTo(-45,330,-10,475,55,665);bm.lineWidth=126;bm.strokeStyle='#267fa2';bm.stroke();
+ bm.beginPath();bm.moveTo(45,-205);bm.bezierCurveTo(160,-160,225,-105,420,-85);bm.lineWidth=72;bm.strokeStyle='#267fa2';bm.stroke();
+ function road(p,width=12){bm.beginPath();bm.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)bm.lineTo(p[i][0],p[i][1]);bm.lineCap='round';bm.lineJoin='round';bm.strokeStyle='#51595a';bm.lineWidth=width+6;bm.stroke();bm.strokeStyle='#d8d0b9';bm.lineWidth=width;bm.stroke();}
+ function curve(p,width=17){bm.beginPath();bm.moveTo(p[0][0],p[0][1]);bm.bezierCurveTo(...p[1],...p[2],...p[3]);bm.lineCap='round';bm.strokeStyle='#485254';bm.lineWidth=width+7;bm.stroke();bm.strokeStyle='#d5cbb0';bm.lineWidth=width;bm.stroke();}
+ // Downtown blocks
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){let x=-185+c*43+(r%2)*7,z=-205+r*43;if(Math.abs(x+z*.18)>205)continue;bm.fillStyle=['#a6aaa2','#b9b3a1','#929f9e','#c5b99e'][(r*3+c*5)%4];bm.fillRect(x,z,34,32);bm.fillStyle='#697b7d';bm.fillRect(x+5,z+6,24,3);bm.fillStyle='#e4dcc7';bm.fillRect(x+5,z+13,5,5);bm.fillRect(x+15,z+13,5,5);bm.fillRect(x+25,z+13,4,5);}
+ // Residential streets and avenues
+ for(let k=0;k<8;k++){let x=-340+k*88;road([[x,-520],[x+24,-390],[x-8,-270],[x+17,-150],[x-12,-25],[x+18,100],[x+4,245],[x+26,390],[x+8,520]],7);}
+ for(let k=0;k<13;k++){let z=-475+k*78;road([[-390,z+22],[-260,z-10],[-120,z+15],[20,z-8],[170,z+12],[365,z-18]],7);}
+ curve([[-380,-335],[-265,-250],[-80,-235],[300,-370]],22);curve([[-365,350],[-245,210],[35,185],[350,365]],20);curve([[-390,-20],[-230,30],[120,5],[395,55]],17);curve([[-285,520],[-160,360],[-120,120],[-180,-310]],16);curve([[330,480],[235,300],[205,100],[330,-240]],16);
+ // Four bridges across the river
+ for(const z of [-365,-125,145,390]){bm.fillStyle='#4e585a';bm.fillRect(-120,z-20,250,40);bm.fillStyle='#d8cfb6';bm.fillRect(-120,z-12,250,24);bm.strokeStyle='#f8e9c9';bm.lineWidth=2;for(let x=-100;x<125;x+=25){bm.beginPath();bm.moveTo(x,z-9);bm.lineTo(x,z+9);bm.stroke();}}
+ // Parkland, docks and sports grounds
+ bm.fillStyle='#65915d';bm.beginPath();bm.ellipse(-285,205,75,125,-.35,0,Math.PI*2);bm.fill();for(let i=0;i<18;i++){let x=-325+(i*37%85),z=110+(i*53%190);bm.fillStyle='#3f7548';bm.beginPath();bm.arc(x,z,7,0,Math.PI*2);bm.fill();}
+ bm.fillStyle='#b8ad91';bm.fillRect(-390,-100,85,110);for(let i=0;i<5;i++){bm.fillStyle=['#b34f3e','#3d7190','#c89a42'][i%3];bm.fillRect(-380+i*16,-86,13,22);}
+ bm.fillStyle='#c1c5b4';bm.beginPath();bm.ellipse(275,330,64,48,0,0,Math.PI*2);bm.fill();bm.fillStyle='#498d52';bm.beginPath();bm.ellipse(275,330,47,33,0,0,Math.PI*2);bm.fill();
  bm.restore();bm.restore();
- mapDistricts.forEach(p=>{const x=X(p.x),y=Y(p.z);bm.beginPath();bm.fillStyle='#fff';bm.strokeStyle='#253b36';bm.lineWidth=2;bm.arc(x,y,7,0,Math.PI*2);bm.fill();bm.stroke();bm.font='bold 12px system-ui';bm.textAlign='center';bm.lineWidth=3;bm.strokeStyle='#e9e9d8';bm.strokeText(p.n,x,y-13);bm.fillStyle='#172e2a';bm.fillText(p.n,x,y-13);});
+ mapDistricts.forEach(p=>{const x=X(p.x),y=Y(p.z);bm.beginPath();bm.fillStyle='#fff';bm.strokeStyle='#253b36';bm.lineWidth=2;bm.arc(x,y,7,0,Math.PI*2);bm.fill();bm.stroke();bm.font='bold 12px system-ui';bm.textAlign='center';bm.lineWidth=3;bm.strokeStyle='#f1ead4';bm.strokeText(p.n,x,y-13);bm.fillStyle='#172e2a';bm.fillText(p.n,x,y-13);});
  const obj=mode==='car'?car:person;bm.beginPath();bm.fillStyle='#ff3030';bm.strokeStyle='white';bm.lineWidth=2;bm.arc(X(obj.position.x),Y(obj.position.z),7,0,Math.PI*2);bm.fill();bm.stroke();
 }
 function openBigMap(){fullMap.style.display='block';bmZoom=1;bmX=0;bmY=0;drawBigMap();}
