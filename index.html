@@ -74,8 +74,67 @@ function hits(x,z){return obstacles.some(o=>Math.abs(x-o.x)<o.rx+1.5&&Math.abs(z
 addEventListener('keydown',e=>{let k={ArrowUp:'go',w:'go',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k){keys[k]=true;e.preventDefault()}});addEventListener('keyup',e=>{let k={ArrowUp:'go',w:'go',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k)keys[k]=false});
 document.getElementById('exit').onclick=()=>{if(entering)return;if(mode==='car'){if(Math.abs(speed)>.12){document.getElementById('area').textContent='Сначала полностью остановись!';return}mode='walk';person.position.set(car.position.x+3,0,car.position.z);person.rotation.y=angle;person.visible=true;document.getElementById('exit').textContent='🚗 Сесть в авто';document.getElementById('mode').textContent='🚶 Пешком';}else{if(person.position.distanceTo(car.position)>5){document.getElementById('area').textContent='Подойди ближе к машине';return}entering=true;enterStart=performance.now();enterFrom.copy(person.position);enterTo.set(car.position.x+Math.cos(angle)*.65,0,car.position.z-Math.sin(angle)*.65);person.rotation.y=angle+Math.PI/2;document.getElementById('exit').textContent='🚶 Садится...';document.getElementById('mode').textContent='🚶 Садится в авто';}};
 const map=document.getElementById('map'),mc=map.getContext('2d');mc.imageSmoothingEnabled=true;function drawMap(){mc.fillStyle='#78a96b';mc.fillRect(0,0,224,224);mc.fillStyle='#2789ac';mc.fillRect(0,0,18,224);mc.fillStyle='#444';for(let i=30;i<224;i+=28){mc.fillRect(i-4,0,8,224);mc.fillRect(0,i-4,224,8)}shops.forEach(s=>{mc.fillStyle='#ffdc58';mc.fillRect(112+(s.x-(mode==='car'?car.position.x:person.position.x))*.12,112+(s.z-(mode==='car'?car.position.z:person.position.z))*.12,4,4)});mc.fillStyle='#f44';mc.beginPath();mc.arc(112,112,5,0,7);mc.fill()}
+
+// === Городская жизнь: транспорт NPC, дорожные знаки и жилые интерьеры ===
+const trafficCars=[];
+function makeTrafficCar(color,x,z,dir){
+ const g=new THREE.Group(), paint=mat(color), windows=new THREE.MeshPhysicalMaterial({color:0x18394b,roughness:.25,metalness:.1});
+ const base=new THREE.Mesh(new THREE.BoxGeometry(2.15,.68,4.05),paint);base.position.y=.78;g.add(base);
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(1.65,.78,1.9),windows);cab.position.set(0,1.43,-.18);g.add(cab);
+ for(const side of [-1,1])for(const zz of [-1.25,1.25]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,12),mat(0x17191b));wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.08,.42,zz);g.add(wheel);}
+ for(const side of [-.7,.7]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,.15,.06),mat(0xffedb5));lamp.position.set(side,.8,2.04);g.add(lamp);}
+ g.position.set(x,0,z);g.rotation.y=dir;scene.add(g);return g;
+}
+for(let i=0;i<10;i++){const lane=-4.5+(i%3)*4.5;const z=-420+Math.floor(i/3)*112;trafficCars.push({g:makeTrafficCar([0xc74738,0xe0b72f,0x3389ba,0xdddddd,0x3c985f][i%5],-480+i*91,z,Math.PI/2),axis:'x',lane,z,speed:.48+(i%4)*.1,offset:i*91});}
+for(let i=0;i<6;i++){const x=-360+Math.floor(i/2)*168,z=-460+(i%2)*360;trafficCars.push({g:makeTrafficCar([0x4c79b5,0xd4d4d4,0x9b4e43][i%3],x,z,0),axis:'z',lane:x,speed:.38+(i%3)*.1,offset:i*103});}
+// Дорожные знаки, светофоры и дополнительные указатели у перекрёстков
+function roadSign(x,z,label,color=0x287a46){
+ cube(x,.05,z,.24,3.2,.24,lampMat);
+ const board=cube(x,2.15,z,.28,1.25,.12,mat(color));board.rotation.y=.08;
+ const poleLamp=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),glowMat);poleLamp.position.set(x,3.05,z);scene.add(poleLamp);
+}
+for(let x=-392;x<=392;x+=168){roadSign(x+9,-15,'',0x287a46);roadSign(x-9,15,'',0x287a46);}
+function trafficLight(x,z,rot=0){
+ const pole=cube(x,0,z,.22,4.3,.22,lampMat);pole.rotation.y=rot;
+ const box=cube(x,3.1,z,.55,1.55,.45,mat(0x252a30));
+ for(let j=0;j<3;j++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat([0xe53935,0xf5c542,0x45bb62][j]));bulb.position.set(x,3.62-j*.5,z+.24);scene.add(bulb);}
+}
+for(let x=-336;x<=336;x+=168)for(let z=-336;z<=336;z+=168)trafficLight(x+9,z+9);
+// Жилые дома Мии и Джея: окна, входные двери и настоящие комнаты внутри.
+const homes=[];
+function buildHome(name,x,z,wallColor,interiorX){
+ const group=new THREE.Group(),wall=mat(wallColor),roofMat=mat(0x4a4240),windowMat=new THREE.MeshPhysicalMaterial({color:0x83c9e8,roughness:.18,metalness:.12}),doorMat=mat(0x5b3928);
+ const shell=new THREE.Mesh(new THREE.BoxGeometry(18,9,16),wall);shell.position.y=4.5;group.add(shell);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(13,4,4),roofMat);roof.position.y=11;roof.rotation.y=Math.PI/4;group.add(roof);
+ for(const side of [-1,1])for(let y of [3.2,6.1]){const win=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.8,.18),windowMat);win.position.set(side*5,y,8.1);group.add(win);const cross=new THREE.Mesh(new THREE.BoxGeometry(.12,1.8,.22),mat(0xe8e5dc));cross.position.set(side*5,y,8.22);group.add(cross);}
+ const door=new THREE.Mesh(new THREE.BoxGeometry(2.1,3.5,.25),doorMat);door.position.set(0,1.75,8.15);group.add(door);
+ const porch=new THREE.Mesh(new THREE.BoxGeometry(5,.25,2.5),mat(0xb9b0a0));porch.position.set(0,.35,9);group.add(porch);
+ group.position.set(x,0,z);scene.add(group);obstacles.push({x,z,rx:9.5,rz:8.5});
+ // Интерьер вынесен за пределы карты и включается при входе.
+ const room=new THREE.Group(),floor=new THREE.Mesh(new THREE.BoxGeometry(16,.3,14),mat(0xb99c79));floor.position.y=0;room.add(floor);
+ for(const [wx,wz,ww,hh] of [[0,-7,16,5],[0,7,16,5],[-8,0,5,14],[8,0,5,14]]){const w=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,ww===16?.3:.3),mat(wallColor));w.position.set(wx,hh/2,wz);room.add(w);}
+ const bed=new THREE.Mesh(new THREE.BoxGeometry(4,.65,3),mat(name==='Дом Мии'?0xb65b87:0x426b9b));bed.position.set(-4,.45,-3);room.add(bed);
+ const pillow=new THREE.Mesh(new THREE.BoxGeometry(1.4,.28,2.3),mat(0xece7df));pillow.position.set(-4,.9,-3);room.add(pillow);
+ const sofa=new THREE.Mesh(new THREE.BoxGeometry(4,1.1,1.5),mat(0x657d73));sofa.position.set(3,.7,1);room.add(sofa);
+ const table=new THREE.Mesh(new THREE.BoxGeometry(2.5,.25,1.5),mat(0x765034));table.position.set(2,.8,-2);room.add(table);
+ const lamp=new THREE.PointLight(0xffdba0,1.5,22);lamp.position.set(0,4,0);room.add(lamp);
+ room.position.set(interiorX,0,0);room.visible=false;scene.add(room);
+ homes.push({name,x,z,interiorX,room,spawn:new THREE.Vector3(interiorX,0,0)});
+}
+buildHome('Дом Мии',350,120,0xd8a8b8,1200);
+buildHome('Дом Джея',410,120,0xb6c4ce,1240);
+let activeHome=null,homeReturn=null;
+const homeBtn=document.createElement('button');homeBtn.id='homeBtn';homeBtn.textContent='🏠 Войти домой';homeBtn.style.cssText='display:none;position:fixed;right:10px;top:238px;padding:11px 13px;border:1px solid #ffffff66;border-radius:12px;background:#286b50;color:white;font-weight:800;z-index:7';document.body.appendChild(homeBtn);
+function enterHome(h){activeHome=h;homeReturn=(mode==='car'?car:person).position.clone();if(mode==='car'){mode='walk';car.position.set(h.x,0,h.z+12);speed=0;}person.position.copy(h.spawn);person.visible=true;h.room.visible=true;homeBtn.textContent='🚪 Выйти из дома';document.getElementById('mode').textContent=h.name;document.getElementById('area').textContent='Домашний интерьер';}
+function leaveHome(){if(!activeHome)return;activeHome.room.visible=false;person.position.copy(homeReturn||new THREE.Vector3(activeHome.x,0,activeHome.z+12));person.visible=true;activeHome=null;homeBtn.style.display='none';homeBtn.textContent='🏠 Войти домой';document.getElementById('mode').textContent='🚶 Пешком';}
+homeBtn.onclick=()=>{if(activeHome)leaveHome();else{const h=homes.find(q=>Math.hypot(person.position.x-q.x,person.position.z-(q.z+10))<15);if(h)enterHome(h);}};
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'){if(activeHome)leaveHome();else{const h=homes.find(q=>Math.hypot(person.position.x-q.x,person.position.z-(q.z+10))<15);if(h)enterHome(h);}}});
+// Более выразительные силуэты: волосы, обувь, одежда и детали лица у прохожих и героев.
+pedestrians.forEach((p,i)=>{const hair=new THREE.Mesh(new THREE.SphereGeometry(.225,10,8),mat([0x33251f,0x6b452d,0x1d1b1b,0x9a7748][i%4]));hair.position.set(0,1.91,-.015);p.g.add(hair);for(const side of [-1,1]){const shoe=new THREE.Mesh(new THREE.BoxGeometry(.28,.16,.4),mat(0x242326));shoe.position.set(side*.17,.08,.08);p.g.add(shoe);}});
+const heroHair=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8),mat(0x30231d));heroHair.position.set(0,2.04,-.04);person.add(heroHair);
+
 function animate(){requestAnimationFrame(animate);let obj=mode==='car'?car:person;if(entering){let t=Math.min(1,(performance.now()-enterStart)/1050),e=t*t*(3-2*t);person.position.lerpVectors(enterFrom,enterTo,e);person.rotation.y=angle+Math.PI/2+e*.25;person.scale.set(1,1-e*.18,1);if(t>=1){entering=false;person.visible=false;person.scale.set(1,1,1);mode='car';document.getElementById('exit').textContent='🚶 Выйти из авто';document.getElementById('mode').textContent='🚗 За рулём';}}pedestrians.forEach(p=>{p.phase+=.055;p.g.position.x=p.originX+Math.sin(p.phase*.35)*5;p.g.position.z=p.originZ+Math.cos(p.phase*.35)*5;p.g.rotation.y=Math.atan2(Math.cos(p.phase*.35),-Math.sin(p.phase*.35));p.legs[0].rotation.x=Math.sin(p.phase)*.55;p.legs[1].rotation.x=-Math.sin(p.phase)*.55;p.arms[0].rotation.x=-Math.sin(p.phase)*.35;p.arms[1].rotation.x=Math.sin(p.phase)*.35;});if(missionStage===1&&person.position.distanceTo(sofia.position)<4){missionStage=2;missionText('София: «Ты свободен, Джай!»','Джай: «Я думал, ты не придёшь». София: «Я обещала. Нам нужно поговорить — у меня есть план на городской банк».','Обсудить план');}if(missionStage===3&&mode==='car'){missionStage=4;missionText('Едем в укрытие','Отвези Софию в укрытие. Следуй к синей отметке на карте города.','В путь');}if(missionStage===4&&mode==='car'&&car.position.distanceTo(new THREE.Vector3(85,0,85))<18){missionStage=5;missionText('Первый план готов','Джай и София добрались до укрытия. Они начинают готовить план ограбления банка. Продолжение скоро…','Продолжить');}if(mode==='car'){speed+=(keys.go?.012:0)-(keys.back?.009:0);speed*=.985;speed=THREE.MathUtils.clamp(speed,-.22,.55);if(keys.left)angle+=.035;if(keys.right)angle-=.035;car.rotation.y=angle;const oldX=car.position.x,oldZ=car.position.z,nx=oldX+Math.sin(angle)*speed*2.5,nz=oldZ+Math.cos(angle)*speed*2.5;if(hits(nx,nz)){speed=-speed*.22;car.position.x=oldX;car.position.z=oldZ;crashUntil=performance.now()+650;document.getElementById('area').textContent='💥 Столкновение!';}else{car.position.x=nx;car.position.z=nz;}}else if(!entering){if(keys.left)person.rotation.y+=.045;if(keys.right)person.rotation.y-=.045;let step=(keys.go?.16:0)-(keys.back?.12:0);person.position.x+=Math.sin(person.rotation.y)*step;person.position.z+=Math.cos(person.rotation.y)*step;}
-if(missionStage===4){const markerPos=new THREE.Vector3(85,.3,85);if(!window.storyMarker){window.storyMarker=new THREE.Mesh(new THREE.CylinderGeometry(2,2,.25,24),new THREE.MeshStandardMaterial({color:0x28bfff,emissive:0x0877bb,emissiveIntensity:1.2}));window.storyMarker.position.copy(markerPos);scene.add(window.storyMarker);}}const target=new THREE.Vector3(obj.position.x,mode==='car'?1.5:1.3,obj.position.z);const behind=new THREE.Vector3(obj.position.x-Math.sin(obj.rotation.y)*10,mode==='car'?7:5,obj.position.z-Math.cos(obj.rotation.y)*10);camera.position.lerp(behind,.12);camera.lookAt(target);renderer.render(scene,camera);drawMap();const crash=document.getElementById('crash');crash.style.display=performance.now()<crashUntil?'flex':'none';document.getElementById('speed').textContent=mode==='car'?Math.round(Math.abs(speed)*300)+' км/ч':'Пешком';document.getElementById('area').textContent=obj.position.x>300?'Портовый район ⚓':obj.position.x< -300?'Пляж 🏖️':Math.abs(obj.position.z)>300?'Пригород 🏘️':'Центр города 🌆'}
+if(missionStage===4){const markerPos=new THREE.Vector3(85,.3,85);if(!window.storyMarker){window.storyMarker=new THREE.Mesh(new THREE.CylinderGeometry(2,2,.25,24),new THREE.MeshStandardMaterial({color:0x28bfff,emissive:0x0877bb,emissiveIntensity:1.2}));window.storyMarker.position.copy(markerPos);scene.add(window.storyMarker);}}trafficCars.forEach(t=>{if(t.axis==='x'){t.g.position.x+=t.speed;if(t.g.position.x>500)t.g.position.x=-500;t.g.position.z=t.lane;}else{t.g.position.z+=t.speed;if(t.g.position.z>500)t.g.position.z=-500;t.g.position.x=t.lane;}});const nearHome=mode==='walk'&&!activeHome?homes.find(h=>Math.hypot(person.position.x-h.x,person.position.z-(h.z+10))<15):null;if(nearHome){homeBtn.style.display='block';homeBtn.textContent='🏠 Войти: '+nearHome.name;}else if(!activeHome){homeBtn.style.display='none';}const target=new THREE.Vector3(obj.position.x,mode==='car'?1.5:1.3,obj.position.z);const behind=new THREE.Vector3(obj.position.x-Math.sin(obj.rotation.y)*10,mode==='car'?7:5,obj.position.z-Math.cos(obj.rotation.y)*10);camera.position.lerp(behind,.12);camera.lookAt(target);renderer.render(scene,camera);drawMap();const crash=document.getElementById('crash');crash.style.display=performance.now()<crashUntil?'flex':'none';document.getElementById('speed').textContent=mode==='car'?Math.round(Math.abs(speed)*300)+' км/ч':'Пешком';document.getElementById('area').textContent=obj.position.x>300?'Портовый район ⚓':obj.position.x< -300?'Пляж 🏖️':Math.abs(obj.position.z)>300?'Пригород 🏘️':'Центр города 🌆'}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 })();
 </script></body></html>
